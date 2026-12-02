@@ -347,13 +347,126 @@
           <iframe class="embed-lab" src="../index.html?embed=lab2" title="Interactive Lab 2"></iframe>
         </section>
 
-        <!-- Placeholder for upcoming block -->
+        <!-- Slide 13: Block 1.3 - HADDOCK -->
         <section>
-          <span class="badge badge-main">Next Up · Block 1.3</span>
-          <h2>Protein–Protein Docking: HADDOCK vs. ClusPro</h2>
-          <p style="color:var(--text-muted); font-size:0.85em;">
-            Populated in Walkthrough 1.3.
-          </p>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">Block 1.3 · HADDOCK (Data-Driven Docking)</h2>
+            <span class="badge badge-main">Main Content · ~8 min</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>Ambiguous Interaction Restraints (AIRs)</h3>
+              <ul>
+                <li>Built for cases where you already have interface clues (NMR, mutagenesis, conservation, prediction).</li>
+                <li>You list <strong>Active</strong> residues (experimentally implicated) + <strong>Passive</strong> surface neighbors.</li>
+                <li><em>Why "Ambiguous":</em> Penalizes any pose where active residue X fails to contact <em>any</em> partner active/passive residue.</li>
+              </ul>
+            </div>
+            <div class="card-main slide-box">
+              <h3>3-Stage Refinement &amp; Scoring</h3>
+              <ul>
+                <li><strong><code>it0</code>:</strong> Rigid-body minimization from thousands of random orientations.</li>
+                <li><strong><code>it1</code>:</strong> Semi-flexible simulated annealing (interface side chains move first, then backbone).</li>
+                <li><strong>Water refinement:</strong> Short explicit-solvent simulation to clean interface electrostatics.</li>
+                <li><strong>Ranking:</strong> Weighted energy + restraint penalty, clustered by interface RMSD / common contacts.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="takeaway-bar">
+            <strong>Trust Rule:</strong> HADDOCK is "garbage-in, garbage-out"—false experimental restraints force partners onto the wrong patch!
+          </div>
+        </section>
+
+        <!-- Slide 14: ClusPro -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">Block 1.3 · ClusPro (Exhaustive FFT + Cluster Consensus)</h2>
+            <span class="badge badge-main">Main Content · ~9 min</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3><code>PIPER</code> Search &amp; <code>DARS</code> Scoring</h3>
+              <ul>
+                <li><strong>Blind Search:</strong> Assumes zero prior interface knowledge.</li>
+                <li><strong><code>PIPER</code> + <code>FFT</code>:</strong> Rotates one protein through ~70,000 angles and uses Fast Fourier Transforms to evaluate <em>every translation at once</em>.</li>
+                <li><strong><code>DARS</code> Potential:</strong> Statistical pairwise energy comparing observed atom-pair contacts in real complexes vs. random chance.</li>
+              </ul>
+            </div>
+            <div class="card-main slide-box">
+              <h3>Why ClusPro Ranks by Cluster Size</h3>
+              <ul>
+                <li>Takes the <strong>1,000 lowest-energy poses</strong> and clusters greedily within a <strong>9 Å radius</strong>.</li>
+                <li><strong>Top pick = Largest Cluster</strong>, NOT the single lowest-energy model!</li>
+                <li><strong>Why:</strong> A true biological binding mode forms a broad funnel found repeatedly; a deep isolated spike is usually a scoring artifact.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="takeaway-bar">
+            <strong>Failure Mode:</strong> Rigid-body FFT sweep struggles if binding causes large backbone rearrangements (use Boltz-2 / AF-Multimer or flexible refinement).
+          </div>
+        </section>
+
+        <!-- Slide 15: Embedded Interactive Lab 3 -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.35em;">Interactive 3D Lab 3 · FFT Spin &amp; Cluster Consensus</h2>
+            <span class="badge badge-main">Live Challenge · 1BRS Barnase–Barstar</span>
+          </div>
+          <iframe class="embed-lab" src="../index.html?embed=lab3" title="Interactive Lab 3"></iframe>
+        </section>
+
+        <!-- Slide 16: Module 1 Master Decision Cheat-Sheet -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.4em;">Module 1 Wrap-Up · Which Tool Should You Trust?</h2>
+            <span class="badge badge-main">Main Content · Decision Matrix</span>
+          </div>
+          <div class="card-main slide-box" style="font-size:0.68em;">
+            <table style="width:100%; border-collapse:collapse;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border-subtle); color:#5eead4;">
+                  <th style="text-align:left; padding:0.4rem;">Research Scenario</th>
+                  <th style="text-align:left; padding:0.4rem;">Best Starting Tool</th>
+                  <th style="text-align:left; padding:0.4rem;">What to Check Before Trusting</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.4rem;">Close PDB homolog (&gt;40–50%), specific apo/holo state needed</td>
+                  <td style="padding:0.4rem;"><strong>SWISS-MODEL</strong></td>
+                  <td style="padding:0.4rem;">Alignment gaps, template state, <code>QMEANDisCo</code></td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.4rem;">No close template, or multi-domain sequence</td>
+                  <td style="padding:0.4rem;"><strong>AlphaFold2</strong></td>
+                  <td style="padding:0.4rem;">Both <code>pLDDT</code> (local) AND off-diagonal <code>PAE</code> (domains)</td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.4rem;">Small organic drug in a known rigid pocket</td>
+                  <td style="padding:0.4rem;"><strong>AutoDock Vina</strong></td>
+                  <td style="padding:0.4rem;">Grid box covers pocket, adequate <code>exhaustiveness</code>, pose clustering</td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.4rem;">Induced-fit ligand binding / unknown pocket</td>
+                  <td style="padding:0.4rem;"><strong>Boltz-2</strong></td>
+                  <td style="padding:0.4rem;">Ligand stereochemistry &amp; <code>ipTM</code> (confidence &ne; kcal/mol)</td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.4rem;">Protein–protein complex with NMR / mutagenesis clues</td>
+                  <td style="padding:0.4rem;"><strong>HADDOCK</strong></td>
+                  <td style="padding:0.4rem;">Verify active AIR residues aren't buried/allosteric</td>
+                </tr>
+                <tr>
+                  <td style="padding:0.4rem;">Blind protein–protein docking (rigid partners)</td>
+                  <td style="padding:0.4rem;"><strong>ClusPro</strong></td>
+                  <td style="padding:0.4rem;">Largest <code>9 Å</code> cluster size, not lone energy outliers</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="takeaway-bar">
+            <strong>Next Session (Algorithms II):</strong> Once you have a docked complex, what actually happens inside the GROMACS simulation box?
+          </div>
         </section>
       </div>
     </div>

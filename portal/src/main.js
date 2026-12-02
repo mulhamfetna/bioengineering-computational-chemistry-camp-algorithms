@@ -1,6 +1,7 @@
 import { renderHome } from './views/home.js';
 import { mountLab1 } from './labs/lab1_modelling.js';
 import { mountLab2 } from './labs/lab2_docking.js';
+import { mountLab3 } from './labs/lab3_ppdocking.js';
 
 const params = new URLSearchParams(window.location.search);
 const embedView = params.get('embed');
@@ -27,7 +28,7 @@ const views = {
   home: (c) => renderHome(c, navigate),
   lab1: mountLab1,
   lab2: mountLab2,
-  lab3: renderPlaceholder('Lab 3: Protein–Protein Docking', 'Built during Walkthrough Block 1.3 (HADDOCK vs. ClusPro).'),
+  lab3: mountLab3,
   lab4: renderPlaceholder('Lab 4: MD Forces, PBC & Integrators', 'Built during Walkthrough Block 2.1–2.2 (PBC, PME, Minimization, Leap-frog, LINCS).'),
   lab5: renderPlaceholder('Lab 5: Ensembles, Analysis & Enhanced Sampling', 'Built during Walkthrough Block 2.3–2.4 (Thermostats, Barostats, RMSD/RMSF/PCA, Block Averaging).'),
 };
