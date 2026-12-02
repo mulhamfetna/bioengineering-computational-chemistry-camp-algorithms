@@ -3,6 +3,7 @@ import { mountLab1 } from './labs/lab1_modelling.js';
 import { mountLab2 } from './labs/lab2_docking.js';
 import { mountLab3 } from './labs/lab3_ppdocking.js';
 import { mountLab4 } from './labs/lab4_md_engine.js';
+import { mountLab5 } from './labs/lab5_ensembles_analysis.js';
 
 const params = new URLSearchParams(window.location.search);
 const embedView = params.get('embed');
@@ -31,7 +32,7 @@ const views = {
   lab2: mountLab2,
   lab3: mountLab3,
   lab4: mountLab4,
-  lab5: renderPlaceholder('Lab 5: Ensembles, Analysis & Enhanced Sampling', 'Built during Walkthrough Block 2.3–2.4 (Thermostats, Barostats, RMSD/RMSF/PCA, Block Averaging).'),
+  lab5: mountLab5,
 };
 
 export function navigate(viewKey) {

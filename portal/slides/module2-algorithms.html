@@ -182,13 +182,196 @@
           <iframe class="embed-lab" src="../index.html?embed=lab4" title="Interactive Lab 4"></iframe>
         </section>
 
-        <!-- Placeholder for Block 2.2 -->
+        <!-- Slide 8: Thermostats -->
         <section>
-          <span class="badge badge-main">Next Up · Block 2.2</span>
-          <h2>Thermostats, Barostats, Analysis Maths &amp; Enhanced Sampling</h2>
-          <p style="color:var(--text-muted); font-size:0.85em;">
-            Populated in Walkthrough 2.2 alongside Interactive 3D Lab 5.
-          </p>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">6. Controlling Temperature: Thermostats (NVT)</h2>
+            <span class="badge badge-main">Main Content · ~12 min</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>Default: <code>V-rescale</code> (Canonical Spread)</h3>
+              <ul>
+                <li><strong>What Temperature Means:</strong> Average atomic kinetic energy (&frac32; <i>N k</i><sub>B</sub><i>T</i>).</li>
+                <li><strong><code>V-rescale</code>:</strong> Gently scales velocities toward target <code>ref_t</code> <em>plus</em> adds a stochastic random correction.</li>
+                <li><strong>Why default:</strong> Preserves exact Boltzmann kinetic-energy fluctuations—safe for both equilibration and production!</li>
+              </ul>
+            </div>
+            <div class="card-further slide-box">
+              <h3>Alternatives: When to Switch (or Avoid!)</h3>
+              <ul>
+                <li><strong><code>Berendsen</code>:</strong> Smooth deterministic scaling—<em>warming up ONLY!</em> Suppresses fluctuations (GROMACS 2025.4 warns/blocks without <code>-maxwarn</code>).</li>
+                <li><strong><code>Nosé–Hoover</code>:</strong> Deterministic virtual heat bath—accurate, but temperature can oscillate.</li>
+                <li><strong><code>Langevin</code> (<code>sd</code>):</strong> Friction + random kicks—for implicit solvent &amp; coarse-grained models.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 9: Barostats -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">7. Controlling Pressure: Barostats (NPT)</h2>
+            <span class="badge badge-main">Main Content · ~10 min</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>Modern Default: <code>C-rescale</code></h3>
+              <ul>
+                <li>Scales simulation box volume smoothly toward <code>ref_p = 1 bar</code> plus a calibrated random fluctuation term.</li>
+                <li>Gives <strong>exact NPT compressibility fluctuations</strong> without blowing up on poorly equilibrated systems!</li>
+              </ul>
+            </div>
+            <div class="card-further slide-box">
+              <h3><code>Berendsen</code> vs. <code>Parrinello–Rahman</code></h3>
+              <ul>
+                <li><strong><code>Berendsen</code>:</strong> Equilibration only (wrong volume fluctuation variance).</li>
+                <li><strong><code>Parrinello–Rahman</code>:</strong> Lets box size <em>and shape</em> fluctuate dynamically—gold standard for membranes/crystals, <strong>unstable if enabled before equilibration!</strong></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 10: Analysis Maths I -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">8. Trajectory Analysis Maths: RMSD, RMSF &amp; Clustering</h2>
+            <span class="badge badge-main">Main Content · ~12 min</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3><code>RMSD(t)</code> vs. <code>RMSF</code><sub>i</sub></h3>
+              <ul>
+                <li><strong>Pre-step (<code>Kabsch</code> alignment):</strong> Superimpose backbone frames first, or global tumbling fakes unfolding!</li>
+                <li><strong><code>RMSD(t)</code>:</strong> Root-mean-square deviation across all atoms vs. time &rarr; <em>"Did the complex drift or stabilize?"</em></li>
+                <li><strong><code>RMSF</code><sub>i</sub>:</strong> Standard deviation per residue over time &rarr; <em>"Which loops flex while the core stays rigid?"</em></li>
+              </ul>
+            </div>
+            <div class="card-main slide-box">
+              <h3><code>Clustering</code> (Finding Real States)</h3>
+              <ul>
+                <li>Why an "average structure" fails: averaging two distinct conformations lands in an unphysical midpoint!</li>
+                <li><strong>Clustering:</strong> Groups frames within a pairwise RMSD cutoff (e.g., <code>gmx cluster</code>) to extract the most populated real conformations.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 11: Analysis Maths II -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">8. Analysis Maths II: PCA &amp; Block Averaging</h2>
+            <span class="badge badge-main">Main Content · ~12 min</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3><code>PCA</code> (Essential Dynamics)</h3>
+              <ul>
+                <li>Computes the 3<i>N</i>&times;3<i>N</i> positional covariance matrix across aligned frames, then extracts eigenvectors (<code>gmx covar / anaeig</code>).</li>
+                <li>Top modes (<code>PC1</code>, <code>PC2</code>) capture large collective hinge/loop motions, separating biology from fast thermal noise.</li>
+              </ul>
+            </div>
+            <div class="card-main slide-box">
+              <h3><code>Block Averaging</code> (Is My Run Long Enough?)</h3>
+              <ul>
+                <li>Adjacent MD frames are strongly <strong>autocorrelated</strong>—naive <code>&sigma;/&radic;N</code> dramatically underestimates error bars!</li>
+                <li>Divide trajectory into blocks of length <i>B</i> and track standard error of block means as <i>B</i> grows:</li>
+                <li><strong>Plateau = converged true error</strong>; still rising = simulation is too short!</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 12: Further Reading - MSM / TICA & Enhanced Sampling -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.4em;">Further Reading · Kinetic Models (TICA/MSM) &amp; Enhanced Sampling</h2>
+            <span class="badge badge-further">Further Reading · Self-Paced + 5m Preview</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-further slide-box">
+              <h3><code>TICA</code> &amp; <code>MSM</code> (Kinetics Over Variance)</h3>
+              <ul>
+                <li><strong>Why PCA misses rare events:</strong> PCA maximizes spatial amplitude (floppy tails dominate). <strong><code>TICA</code></strong> maximizes time-lagged correlation to find the <em>slowest</em> transitions.</li>
+                <li><strong><code>MSM</code> (Markov State Models):</strong> Learns microstate transition probabilities <i>T</i><sub>ij</sub>(&tau;) across many runs to recover millisecond binding/folding rates.</li>
+              </ul>
+            </div>
+            <div class="card-further slide-box">
+              <h3>5 Enhanced Sampling Methods (Escaping Wells)</h3>
+              <ul>
+                <li><strong>Umbrella + WHAM:</strong> Biased windows along a path, unbiased into free energy (&Delta;<i>G</i>).</li>
+                <li><strong>Metadynamics:</strong> Drops repulsive Gaussian "sand hills" to push out of trapped basins.</li>
+                <li><strong>REMD:</strong> Swaps temperatures across parallel replicas to cross barriers.</li>
+                <li><strong>Steered MD:</strong> Pulls with a virtual force (fast, non-equilibrium).</li>
+                <li><strong>FEP / TI:</strong> Alchemically morphs ligands/mutations for binding &Delta;&Delta;<i>G</i>.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 13: Embedded Interactive Lab 5 -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.35em;">Interactive 3D Lab 5 · Ensembles, Analysis &amp; Metadynamics</h2>
+            <span class="badge badge-main">Live Challenge · Real GROMACS 1L2Y &amp; 3PTB</span>
+          </div>
+          <iframe class="embed-lab" src="../index.html?embed=lab5" title="Interactive Lab 5"></iframe>
+        </section>
+
+        <!-- Slide 14: Module 2 Master Decision Cheat-Sheet -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.4em;">Module 2 Wrap-Up · GROMACS Parameter Cheat-Sheet</h2>
+            <span class="badge badge-main">Main Content · Default vs. Switch</span>
+          </div>
+          <div class="card-main slide-box" style="font-size:0.66em;">
+            <table style="width:100%; border-collapse:collapse;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border-subtle); color:#5eead4;">
+                  <th style="text-align:left; padding:0.35rem;">Pipeline Stage</th>
+                  <th style="text-align:left; padding:0.35rem;">GROMACS Default</th>
+                  <th style="text-align:left; padding:0.35rem;">When to Switch / Key Warning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.35rem;"><strong>Space &amp; Forces</strong></td>
+                  <td style="padding:0.35rem;"><code>PBC + Verlet + PME</code></td>
+                  <td style="padding:0.35rem;">Fix broken movies with <code>trjconv -pbc mol -center</code>; never cut off charges</td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.35rem;"><strong>Minimization</strong></td>
+                  <td style="padding:0.35rem;"><code>steep</code> (Steepest Descent)</td>
+                  <td style="padding:0.35rem;">Switch to <code>CG / L-BFGS</code> only after clashes are cleared</td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.35rem;"><strong>Integrator &amp; &Delta;t</strong></td>
+                  <td style="padding:0.35rem;"><code>md</code> (Leap-frog), <code>2 fs</code></td>
+                  <td style="padding:0.35rem;">Drop to <code>1 fs</code> if gentle stabilization needed; &ge;4 fs explodes</td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.35rem;"><strong>Constraints</strong></td>
+                  <td style="padding:0.35rem;"><code>LINCS</code> + <code>SETTLE</code></td>
+                  <td style="padding:0.35rem;">LINCS warnings signal clashes or bad &Delta;t, not a LINCS bug</td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.35rem;"><strong>Thermostat</strong></td>
+                  <td style="padding:0.35rem;"><code>V-rescale</code></td>
+                  <td style="padding:0.35rem;">Avoid <code>Berendsen</code> in production; use <code>sd</code> (Langevin) for implicit solvent</td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.35rem;"><strong>Barostat</strong></td>
+                  <td style="padding:0.35rem;"><code>C-rescale</code></td>
+                  <td style="padding:0.35rem;">Use <code>Parrinello–Rahman</code> only after pre-equilibration</td>
+                </tr>
+                <tr>
+                  <td style="padding:0.35rem;"><strong>Analysis</strong></td>
+                  <td style="padding:0.35rem;"><code>RMSD/RMSF/PCA/Block</code></td>
+                  <td style="padding:0.35rem;">Always align first; use <strong>Block Averaging</strong> before trusting error bars</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </section>
       </div>
     </div>

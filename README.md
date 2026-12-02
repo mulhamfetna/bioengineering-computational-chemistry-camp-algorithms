@@ -19,12 +19,12 @@ This repository hosts the interactive 3D labs, Reveal.js lecture decks (**Main C
 | Path | Purpose |
 | :--- | :--- |
 | `portal/` | Unified 3D Interactive Web Portal + embedded Reveal.js HTML decks (deployable to Cloudflare Pages) |
-| `cases/case1_protein_modelling/` | **Case 1:** Homology vs. AI structure prediction (`SWISS-MODEL`, `AlphaFold2`, `MODELLER`) |
-| `cases/case2_ligand_docking_md/` | **Case 2 (End-to-End):** Protein–ligand docking (`Vina`, `Boltz-2`, `AD4`) feeding into GROMACS MD |
-| `cases/case3_protein_protein/` | **Case 3:** Protein–protein docking (`HADDOCK`, `ClusPro`, `Boltz-2`) |
-| `cases/case4_md_sampling_analysis/` | **Case 4:** Fast conformational MD benchmark (`RMSD`, `RMSF`, `PCA`, `Clustering`, `Block Averaging`, `Enhanced Sampling`) |
-| `docs/` | Setup guides for Ubuntu Linux (`docs/linux-setup.md`), Colab, and Web Servers |
-| `scripts/` | Data preparation and trajectory-to-JSON helpers for the 3D web portal |
+| `cases/case1_protein_modelling/` | **Case 1:** `4AKE` vs `1AKE` (`SWISS-MODEL`, `AlphaFold2`, `MODELLER`) · [Open in Colab](https://colab.research.google.com/github/mulhamfetna/bioengineering-computational-chemistry-camp-algorithms/blob/main/cases/case1_protein_modelling/colab.ipynb) |
+| `cases/case2_ligand_docking_md/` | **Case 2 (End-to-End):** `3PTB + BEN` Docking (`Vina`, `Boltz-2`, `AD4`) → GROMACS MD · [Docking Colab](https://colab.research.google.com/github/mulhamfetna/bioengineering-computational-chemistry-camp-algorithms/blob/main/cases/case2_ligand_docking_md/colab_docking.ipynb) · [MD Colab](https://colab.research.google.com/github/mulhamfetna/bioengineering-computational-chemistry-camp-algorithms/blob/main/cases/case2_ligand_docking_md/colab_md.ipynb) |
+| `cases/case3_protein_protein/` | **Case 3:** `1BRS` Barnase–Barstar (`HADDOCK`, `ClusPro`, `Boltz-2`) · [Open in Colab](https://colab.research.google.com/github/mulhamfetna/bioengineering-computational-chemistry-camp-algorithms/blob/main/cases/case3_protein_protein/colab.ipynb) |
+| `cases/case4_md_sampling_analysis/` | **Case 4:** `1L2Y` Trp-cage MD (`V-rescale` vs `Berendsen`, `RMSD/RMSF/PCA`, `Block Averaging`, `Enhanced Sampling`) · [Open in Colab](https://colab.research.google.com/github/mulhamfetna/bioengineering-computational-chemistry-camp-algorithms/blob/main/cases/case4_md_sampling_analysis/colab.ipynb) |
+| `docs/` | Setup guides for Ubuntu Linux (`docs/linux-setup.md`) & Cloudflare Pages (`docs/cloudflare-pages.md`) |
+| `scripts/` | Benchmark downloaders, Vina/GROMACS pipelines, and portal JSON exporters |
 
 ---
 
