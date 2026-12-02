@@ -19,38 +19,175 @@
 
     <div class="reveal">
       <div class="slides">
+        <!-- Slide 1: Cover -->
         <section>
           <span class="badge badge-main">Module 2 · Algorithms II (Tue 19 Jan · 120 min)</span>
-          <h1 style="margin-top:0.6rem;">Integrators, Thermostats, Barostats &amp; Trajectory Analysis Maths</h1>
-          <p style="color:var(--text-muted); font-size:0.85em;">
+          <h1 style="margin-top:0.55rem; font-size:2.1em;">Integrators, Thermostats, Barostats &amp; Trajectory Analysis Maths</h1>
+          <p style="color:var(--text-muted); font-size:0.8em;">
             Instructor: Mulham Fetna · Bioinformatics Explorer Computational Chemistry Training
           </p>
-          <div class="slide-columns" style="margin-top:1.1rem;">
+          <div class="slide-columns" style="margin-top:1rem;">
             <div class="card-main slide-box">
-              <h3>Live Main Content (~90% of time)</h3>
+              <h3>Type 1 Focus: Inside GROMACS (~90% of session)</h3>
               <ul>
-                <li><strong>Type 1 Focus (GROMACS):</strong> Deep intuition on default algorithms + when research questions require switching.</li>
-                <li><strong>Space &amp; Forces:</strong> PBC, Cutoffs + Neighbour Lists, PME.</li>
-                <li><strong>Dynamics:</strong> Steepest Descent → Leap-frog &amp; Δt → LINCS/SETTLE.</li>
-                <li><strong>Ensembles &amp; Analysis:</strong> V-rescale, C-rescale/Parrinello–Rahman, RMSD/RMSF/PCA/Clustering/Block Averaging.</li>
+                <li><strong>Learning Order:</strong> <code>PBC</code> &rarr; <code>Cutoff/PME</code> &rarr; <code>Minimization</code> &rarr; <code>Integrators</code> &rarr; <code>Constraints</code> &rarr; <code>Thermostats/Barostats</code> &rarr; <code>Analysis</code>.</li>
+                <li>Deep intuition on <strong>default algorithms</strong> so you set <code>.mdp</code> parameters purposefully.</li>
+                <li>When to switch away from defaults (e.g., Berendsen vs. V-rescale, Steepest Descent vs. CG).</li>
               </ul>
             </div>
             <div class="card-further slide-box">
               <h3>Further Reading (Color-Coded Purple)</h3>
               <ul>
-                <li><strong>Enhanced Sampling:</strong> Umbrella Sampling + WHAM, Metadynamics, REMD, Steered MD, FEP/TI.</li>
-                <li><strong>Kinetic Analysis:</strong> Markov State Models (MSM) &amp; TICA.</li>
-                <li>Alternative minimizers/integrators &amp; deep statistical mechanics notes.</li>
+                <li><strong>Enhanced Sampling:</strong> Umbrella Sampling + WHAM, Metadynamics, REMD, Steered MD, FEP / TI.</li>
+                <li><strong>Kinetic Models:</strong> Markov State Models (MSM) &amp; TICA.</li>
+                <li>Alternative algorithms (SHAKE, L-BFGS, Nosé–Hoover, Langevin).</li>
               </ul>
             </div>
           </div>
         </section>
 
+        <!-- Slide 2: PBC -->
         <section>
-          <span class="badge badge-main">Module 2 Learning Order</span>
-          <h2>PBC → Forces → Minimization → Integrators → Constraints → Ensembles → Analysis</h2>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">1. Periodic Boundary Conditions (PBC)</h2>
+            <span class="badge badge-main">Main Content · Default Box Setup</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>Why Repeat the Box Infinitely?</h3>
+              <ul>
+                <li>Hard box walls create unnatural surface tension &amp; vacuum artifacts unless you simulate an ocean.</li>
+                <li><strong>PBC Solution:</strong> Tile the simulation box infinitely in 3D (<em>Pac-Man walls</em>). Atoms leaving right re-enter left.</li>
+                <li><strong>Minimum Image Convention:</strong> Every pairwise distance is measured to the closest periodic copy.</li>
+              </ul>
+            </div>
+            <div class="card-main slide-box">
+              <h3>Solving the "Broken Protein Movie" Mystery</h3>
+              <ul>
+                <li>In raw <code>.xtc</code> trajectories, a complex crossing a wall appears split on opposite corners with giant stretched bonds.</li>
+                <li>Nothing is physically broken—it is purely coordinate wrapping!</li>
+                <li><strong>Always run post-processing first:</strong> <code>gmx trjconv -pbc mol -center</code> before computing RMSD or rendering movies.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 3: Cutoffs + PME -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">2. Interactions: Verlet Neighbour List &amp; PME</h2>
+            <span class="badge badge-main">Main Content · Default Force Evaluation</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>Short-Range: Cutoff + Neighbour List</h3>
+              <ul>
+                <li>Evaluating all <i>N</i>&sup2; pairs across 30,000+ atoms every 2 fs is impossible.</li>
+                <li>Van der Waals forces decay rapidly (<i>r</i><sup>&minus;6</sup>), so GROMACS truncates them at <code>rcoulomb / rvdw &approx; 1.0–1.2 nm</code>.</li>
+                <li><strong>Verlet Neighbour List:</strong> Caches pairs inside a slightly wider buffer radius and updates periodically—avoiding full distance checks every step.</li>
+              </ul>
+            </div>
+            <div class="card-main slide-box">
+              <h3>Long-Range: Why <code>PME</code> Beats Simple Cutoffs</h3>
+              <ul>
+                <li>Electrostatics (1/<i>r</i>) decay slowly—simple cutoffs cause violent energy jumps when charged ions cross 1.0 nm!</li>
+                <li><strong>Particle Mesh Ewald (<code>PME</code>):</strong> Splits charges into: (1) fast short-range direct sum + (2) smooth long-range reciprocal sum on a <strong>3D FFT grid</strong>.</li>
+                <li><strong>Rule:</strong> Always keep <code>coulombtype = PME</code> for charged/solvated biomolecules.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 4: Energy Minimization -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">3. Energy Minimization: Steepest Descent vs. CG / L-BFGS</h2>
+            <span class="badge badge-main">Main Content · Preparing the Structure</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>Default: Steepest Descent (<code>integrator = steep</code>)</h3>
+              <ul>
+                <li>Docked poses and added solvent boxes start with severe steric clashes (huge forces).</li>
+                <li>Steepest Descent simply steps downhill along the negative force vector (&minus;&nabla;<i>V</i>).</li>
+                <li><strong>Why default:</strong> Simple, robust, never blows up from bad local curvature—always Step 1.</li>
+              </ul>
+            </div>
+            <div class="card-further slide-box">
+              <h3>Alternatives: Conjugate Gradient &amp; L-BFGS</h3>
+              <ul>
+                <li><strong>Further Reading / Switch:</strong> Uses gradient history (CG) or approximate curvature (L-BFGS) to converge closer to the true minimum.</li>
+                <li>Can fail if starting from severe overlaps, so only switch <em>after</em> Steepest Descent clears clashes (e.g., before normal-mode analysis).</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 5: Integrators & Time Step -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">4. Integrators: Verlet, Leap-Frog &amp; Time Step (&Delta;t)</h2>
+            <span class="badge badge-main">Main Content · Heart of the MD Loop</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>GROMACS Default: Leap-Frog (<code>integrator = md</code>)</h3>
+              <ul>
+                <li><strong>Verlet / Velocity Verlet:</strong> Time-reversible, symplectic integrators that keep energy stable over millions of steps (unlike naive Euler integration).</li>
+                <li><strong>Leap-frog:</strong> Mathematically equivalent to Verlet—updates velocities at half-steps (<i>t</i> + &Delta;<i>t</i>/2) and positions at whole steps (<i>t</i> + &Delta;<i>t</i>).</li>
+              </ul>
+            </div>
+            <div class="card-main slide-box">
+              <h3>Time Step (&Delta;t): Why 1–2 fs Is Safe</h3>
+              <ul>
+                <li>&Delta;<i>t</i> must be smaller than the fastest vibration, or atoms step right through repulsive walls in one tick.</li>
+                <li><strong>1–2 fs:</strong> Standard safe window (with H-bond constraints).</li>
+                <li><strong>Too big (&ge; 4–5 fs):</strong> Energy explodes, velocities hit <code>NaN</code>, and GROMACS aborts!</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 6: Constraints -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">5. Bond Constraints: LINCS &amp; SETTLE vs. SHAKE</h2>
+            <span class="badge badge-main">Main Content · Unlocking &Delta;t = 2 fs</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>Defaults: <code>LINCS</code> + <code>SETTLE</code></h3>
+              <ul>
+                <li><strong>Why freeze H-bonds?</strong> Light C–H / N–H / O–H bonds vibrate every ~10 fs, trapping unconstrained MD at &Delta;<i>t</i> &le; 0.5–1 fs.</li>
+                <li><strong><code>LINCS</code>:</strong> Non-iterative matrix projection that fixes H-bond lengths cleanly across parallel CPUs/GPUs—doubling MD speed (&Delta;<i>t</i> = 2 fs).</li>
+                <li><strong><code>SETTLE</code>:</strong> Exact analytical rigid solver for 3-atom water (80–90% of all atoms!).</li>
+              </ul>
+            </div>
+            <div class="card-further slide-box">
+              <h3>Original Idea: <code>SHAKE</code> &amp; Troubleshooting</h3>
+              <ul>
+                <li><strong><code>SHAKE</code>:</strong> Iteratively adjusts one bond at a time until tolerances converge (slower to parallelize than LINCS).</li>
+                <li><strong>Troubleshooting Rule:</strong> <em>"LINCS warnings"</em> almost always mean bad starting geometry or too big a &Delta;<i>t</i>—not a LINCS bug!</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 7: Embedded Interactive Lab 4 -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.35em;">Interactive 3D Lab 4 · PBC, Steepest Descent &amp; &Delta;t Explosion</h2>
+            <span class="badge badge-main">Live Challenge · Three.js + GROMACS 1L2Y</span>
+          </div>
+          <iframe class="embed-lab" src="../index.html?embed=lab4" title="Interactive Lab 4"></iframe>
+        </section>
+
+        <!-- Placeholder for Block 2.2 -->
+        <section>
+          <span class="badge badge-main">Next Up · Block 2.2</span>
+          <h2>Thermostats, Barostats, Analysis Maths &amp; Enhanced Sampling</h2>
           <p style="color:var(--text-muted); font-size:0.85em;">
-            Slides and embedded 3D Labs 4 &amp; 5 will be populated during Walkthrough Module 2.
+            Populated in Walkthrough 2.2 alongside Interactive 3D Lab 5.
           </p>
         </section>
       </div>

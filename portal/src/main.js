@@ -2,6 +2,7 @@ import { renderHome } from './views/home.js';
 import { mountLab1 } from './labs/lab1_modelling.js';
 import { mountLab2 } from './labs/lab2_docking.js';
 import { mountLab3 } from './labs/lab3_ppdocking.js';
+import { mountLab4 } from './labs/lab4_md_engine.js';
 
 const params = new URLSearchParams(window.location.search);
 const embedView = params.get('embed');
@@ -29,7 +30,7 @@ const views = {
   lab1: mountLab1,
   lab2: mountLab2,
   lab3: mountLab3,
-  lab4: renderPlaceholder('Lab 4: MD Forces, PBC & Integrators', 'Built during Walkthrough Block 2.1–2.2 (PBC, PME, Minimization, Leap-frog, LINCS).'),
+  lab4: mountLab4,
   lab5: renderPlaceholder('Lab 5: Ensembles, Analysis & Enhanced Sampling', 'Built during Walkthrough Block 2.3–2.4 (Thermostats, Barostats, RMSD/RMSF/PCA, Block Averaging).'),
 };
 

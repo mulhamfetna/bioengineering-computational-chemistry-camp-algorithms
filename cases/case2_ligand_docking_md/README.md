@@ -15,3 +15,12 @@
    bash cases/case2_ligand_docking_md/linux_dock.sh
    ```
 3. **Web / CLI Guides (`Boltz-2`, `AutoDock 4` Further Reading):** See [`server_guide.md`](./server_guide.md).
+
+## How to Run (Part B — End-to-End GROMACS MD)
+[![Open MD In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mulhamfetna/bioengineering-computational-chemistry-camp-algorithms/blob/main/cases/case2_ligand_docking_md/colab_md.ipynb)
+
+1. **Google Colab (1-Click):** Click the badge above to run `ACPYPE` + `GROMACS` (`EM -> NVT V-rescale -> NPT C-rescale -> MD -> RMSD/RMSF`).
+2. **Ubuntu Local CLI:**
+   ```bash
+   bash cases/case2_ligand_docking_md/linux_md.sh
+   ```

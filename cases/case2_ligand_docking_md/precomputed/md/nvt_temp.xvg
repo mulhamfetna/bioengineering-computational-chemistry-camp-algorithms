@@ -1,0 +1,50 @@
+# This file was created Wed Dec  2 19:00:34 2026
+# Created by:
+#              :-) GROMACS - gmx energy, 2025.4-Ubuntu_2025.4_1 (-:
+# 
+# Executable:   /usr/bin/gmx
+# Data prefix:  /usr
+# Working dir:  /mnt/data/projects/bioengineering-computational-chemistry-camp-algorithms/cases/case2_ligand_docking_md/runs/gmx_work
+# Command line:
+#   gmx energy -f nvt.edr -o nvt_temp.xvg
+# gmx energy is part of G R O M A C S:
+#
+# GROningen Mixture of Alchemy and Childrens' Stories
+#
+@    title "GROMACS Energies"
+@    xaxis  label "Time (ps)"
+@    yaxis  label "(K)"
+@TYPE xy
+@ view 0.15, 0.15, 0.75, 0.85
+@ legend on
+@ legend box on
+@ legend loctype view
+@ legend 0.78, 0.8
+@ legend length 2
+@ s0 legend "Temperature"
+    0.000000  299.509613
+    0.200000  248.438843
+    0.400000  277.662720
+    0.600000  289.337036
+    0.800000  297.391296
+    1.000000  297.049927
+    1.200000  299.039459
+    1.400000  300.288940
+    1.600000  297.630188
+    1.800000  297.036133
+    2.000000  297.665131
+    2.200000  301.951752
+    2.400000  300.615662
+    2.600000  298.076141
+    2.800000  304.137543
+    3.000000  300.052551
+    3.200000  301.928528
+    3.400000  300.646698
+    3.600000  300.301483
+    3.800000  298.344238
+    4.000000  300.338654
+    4.200000  302.840240
+    4.400000  299.571594
+    4.600000  298.585358
+    4.800000  300.644501
+    5.000000  300.672058

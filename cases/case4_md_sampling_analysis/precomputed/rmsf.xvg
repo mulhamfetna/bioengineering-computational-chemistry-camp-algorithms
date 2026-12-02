@@ -1,0 +1,37 @@
+# This file was created Wed Dec  2 18:58:20 2026
+# Created by:
+#               :-) GROMACS - gmx rmsf, 2025.4-Ubuntu_2025.4_1 (-:
+# 
+# Executable:   /usr/bin/gmx
+# Data prefix:  /usr
+# Working dir:  /mnt/data/projects/bioengineering-computational-chemistry-camp-algorithms/cases/case4_md_sampling_analysis/runs/gmx_work
+# Command line:
+#   gmx rmsf -s md.tpr -f trj_fixed.pdb -o rmsf.xvg -res
+# gmx rmsf is part of G R O M A C S:
+#
+# GROwing Monsters And Cloning Shrimps
+#
+@    title "RMS fluctuation"
+@    xaxis  label "Residue"
+@    yaxis  label "(nm)"
+@TYPE xy
+    1   0.0946
+    2   0.0790
+    3   0.0568
+    4   0.0455
+    5   0.0383
+    6   0.0379
+    7   0.0407
+    8   0.0524
+    9   0.0537
+   10   0.0496
+   11   0.0570
+   12   0.0577
+   13   0.0561
+   14   0.0484
+   15   0.0614
+   16   0.0511
+   17   0.0495
+   18   0.0571
+   19   0.0636
+   20   0.1328
