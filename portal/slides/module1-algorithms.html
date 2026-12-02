@@ -200,12 +200,159 @@
           <iframe class="embed-lab" src="../index.html?embed=lab1" title="Interactive Lab 1"></iframe>
         </section>
 
-        <!-- Placeholder for upcoming blocks -->
+        <!-- Slide 7: Block 1.2 - Ligand Docking Problem -->
         <section>
-          <span class="badge badge-main">Next Up · Block 1.2 &amp; Block 1.3</span>
-          <h2>Ligand Docking (Vina vs. Boltz-2 + Nanoparticles) &amp; Protein–Protein Docking</h2>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">Block 1.2 · Small-Molecule Docking: Search vs. Scoring</h2>
+            <span class="badge badge-main">Main Content · ~6 min</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>Why Brute Force Fails</h3>
+              <ul>
+                <li><strong>Ligand Degrees of Freedom:</strong> 3 translations (<i>x,y,z</i>) + 3 orientations + <i>k</i> rotatable single bonds (torsions).</li>
+                <li>Even 10 rotatable bonds create a combinatorial space impossible to test exhaustively on a fine grid.</li>
+                <li><strong>Grid Box Rule:</strong> Defines the hard boundary where searching is allowed. Anything outside is unreachable.</li>
+              </ul>
+            </div>
+            <div class="card-main slide-box">
+              <h3>Two Independent Failure Modes</h3>
+              <ul>
+                <li><strong>1. Search Failure:</strong> Walkers never land in the native pocket (too big a box or too low <code>exhaustiveness</code>).</li>
+                <li><strong>2. Scoring Failure:</strong> Vina finds the true crystal pose, yet ranks a wrong decoy #1 because empirical weights are approximate.</li>
+                <li><em>Teaching rule:</em> A negative kcal/mol score never proves binding if the box missed the pocket!</li>
+              </ul>
+            </div>
+          </div>
+          <div class="takeaway-bar">
+            <strong>Real Benchmark (3PTB Trypsin + Benzamidine):</strong> Misplacing the box still outputs <code>-4.48 kcal/mol</code> at <code>17.29 Å</code> away from the crystal pocket!
+          </div>
+        </section>
+
+        <!-- Slide 8: AutoDock Vina -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">Block 1.2 · AutoDock Vina (ILS + Empirical Scoring)</h2>
+            <span class="badge badge-main">Main Content · ~10 min</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>Search: Iterated Local Search + BFGS</h3>
+              <ul>
+                <li>Randomly perturb position, orientation, and torsion angles inside the box.</li>
+                <li>Run <strong>BFGS</strong> quasi-Newton local optimization to slide to the bottom of the nearest energy minimum.</li>
+                <li>Keep improvements and repeat across <code>exhaustiveness</code> independent runs.</li>
+                <li><strong>Real proof (55 Å blind box, seed 4):</strong> <code>exhaustiveness=1</code> missed (<code>11.09 Å</code>); raising to <code>16</code> rescued it (<code>0.37 Å</code>, <code>-6.11 kcal/mol</code>).</li>
+              </ul>
+            </div>
+            <div class="card-main slide-box">
+              <h3>Scoring: Empirical Regression Function</h3>
+              <ul>
+                <li>Fitted to experimental binding affinities across 5 physical interaction terms:</li>
+                <li><strong>2 Gaussian steric attraction terms</strong> + <strong>1 repulsion clash wall</strong>.</li>
+                <li><strong>Hydrophobic contact</strong> + <strong>Hydrogen-bond term</strong>.</li>
+                <li><strong>Rotatable-bond penalty:</strong> Penalizes floppy ligands for losing entropy upon freezing in the pocket.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="takeaway-bar">
+            <strong>Key Setting Insight:</strong> Raising <code>exhaustiveness</code> improves <em>search odds</em>—it NEVER makes the scoring formula smarter!
+          </div>
+        </section>
+
+        <!-- Slide 9: Further Reading - AutoDock 4 -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">Further Reading · AutoDock 4 (Lamarckian GA)</h2>
+            <span class="badge badge-further">Further Reading · 1-Slide Contrast</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-further slide-box">
+              <h3>Lamarckian Genetic Algorithm</h3>
+              <ul>
+                <li>Treats ligand poses as a <strong>population of genomes</strong> (translation + quaternion + torsion genes).</li>
+                <li>Evolves through <strong>crossover</strong> and <strong>mutation</strong> across generations.</li>
+                <li><strong>Lamarckian Twist:</strong> Local optimization improves an individual pose, and those improved coordinates are written back into its genome for offspring!</li>
+              </ul>
+            </div>
+            <div class="card-further slide-box">
+              <h3>Precomputed Grids vs. Vina On-the-Fly</h3>
+              <ul>
+                <li><strong>AutoGrid Step:</strong> AD4 requires running <code>autogrid4</code> first to precompute 3D energy lookup maps for each atom type around the receptor.</li>
+                <li><strong>Semi-Empirical Free Energy:</strong> Includes explicit Coulomb electrostatics + desolvation grids alongside vdW and H-bonds.</li>
+                <li>Vina skips manual grid preparation by evaluating/interpolating interactions internally.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 10: Boltz-2 -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">Block 1.2 · Boltz-2 (Diffusion Co-Folding + Affinity)</h2>
+            <span class="badge badge-main">Main Content · ~8 min</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>Generative Denoising ≠ Traditional Docking</h3>
+              <ul>
+                <li><strong>Joint Prediction:</strong> Takes protein sequence + ligand SMILES together and builds the whole complex as one structure.</li>
+                <li><strong>No Fixed Receptor / No Grid Box:</strong> Flexible pocket loops can open or close around the ligand automatically (handles induced fit!).</li>
+                <li><strong>Diffusion:</strong> Starts from random Gaussian 3D coordinates and iteratively denoises them via an AlphaFold3-style network.</li>
+              </ul>
+            </div>
+            <div class="card-main slide-box">
+              <h3>Dedicated Affinity Head &amp; Trust Limits</h3>
+              <ul>
+                <li>Outputs structural confidence (<code>pLDDT</code> / <code>ipTM</code>) AND a separate neural <strong>affinity head</strong> trained on experimental binding data.</li>
+                <li><strong>Trap 1:</strong> Cannot browse 9 ranked poses in a fixed cavity like Vina—each diffusion seed draws one sample.</li>
+                <li><strong>Trap 2:</strong> Structural confidence &ne; binding affinity! A weak binder can sit cleanly with high confidence, and unanchored ligands can hallucinate geometry.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 11: Dedicated Nanoparticle Docking Slide -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">Closing Small-Molecule Docking · Why Nanoparticles Break Vina</h2>
+            <span class="badge badge-main">Main Content · Critical Caveat</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>Why Vina's Score Inflates on Nanoparticles</h3>
+              <ul>
+                <li><strong>Organic Training Bias:</strong> Vina's weights were fitted on small organic drug molecules (~150–600 Da), not gold/metal-oxide/silica facets or carbon dots.</li>
+                <li><strong>Contact-Count Scaling:</strong> A large nanoparticle touches dozens of surface residues at once—steric + hydrophobic sums pile up artificially.</li>
+                <li><strong>Zero Entropy Penalty:</strong> Rigid nanoparticles have <i>N</i><sub>rot</sub> &approx; 0, avoiding the rotatable-bond penalty entirely.</li>
+              </ul>
+            </div>
+            <div class="card-main slide-box">
+              <h3>Missing Physics &amp; Practical Rule</h3>
+              <ul>
+                <li><strong>No Solvation / Corona Physics:</strong> Real nanoparticle binding is governed by surface charge (zeta potential), hydration shells, and ion/protein coronas.</li>
+                <li><strong>No Explicit Electrostatics:</strong> Vina lacks a direct Coulomb charge-screening term.</li>
+                <li><strong>What to do in practice:</strong> Use Vina on nanoparticles only to hypothesize <em>geometric surface contact patches</em>—never report its <code>kcal/mol</code> as true &Delta;G.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 12: Embedded Interactive Lab 2 -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.35em;">Interactive 3D Lab 2 · Docking Box, Search Trap &amp; Diffusion</h2>
+            <span class="badge badge-main">Live Challenge · 3PTB + BEN</span>
+          </div>
+          <iframe class="embed-lab" src="../index.html?embed=lab2" title="Interactive Lab 2"></iframe>
+        </section>
+
+        <!-- Placeholder for upcoming block -->
+        <section>
+          <span class="badge badge-main">Next Up · Block 1.3</span>
+          <h2>Protein–Protein Docking: HADDOCK vs. ClusPro</h2>
           <p style="color:var(--text-muted); font-size:0.85em;">
-            Populated in Walkthroughs 1.2 and 1.3.
+            Populated in Walkthrough 1.3.
           </p>
         </section>
       </div>
