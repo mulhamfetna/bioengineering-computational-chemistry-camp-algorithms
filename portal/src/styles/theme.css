@@ -1,0 +1,73 @@
+:root {
+  /* Bioinformatics Explorer Palette (from Training Schedule PDF) */
+  --bg-dark: #0b1320;
+  --bg-surface: #121c2e;
+  --bg-card: #18253c;
+  --text-primary: #eef4fb;
+  --text-muted: #9eb0c7;
+
+  /* Color-coding convention: Main Content vs Further Reading */
+  --main-teal: #14968f;
+  --main-teal-soft: rgba(20, 150, 143, 0.16);
+  --main-navy: #1d4e89;
+
+  --further-purple: #8b5cf6;
+  --further-purple-soft: rgba(139, 92, 246, 0.16);
+
+  --warn-amber: #f59e0b;
+  --danger-rose: #f43f5e;
+  --ok-emerald: #10b981;
+
+  --border-subtle: rgba(158, 176, 199, 0.18);
+  --radius: 12px;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  line-height: 1.55;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.badge-main {
+  background: var(--main-teal-soft);
+  color: #5eead4;
+  border: 1px solid rgba(94, 234, 212, 0.35);
+}
+
+.badge-further {
+  background: var(--further-purple-soft);
+  color: #c4b5fd;
+  border: 1px solid rgba(196, 181, 253, 0.35);
+}
+
+.card-main {
+  background: linear-gradient(180deg, rgba(20, 150, 143, 0.10), rgba(24, 37, 60, 0.92));
+  border: 1px solid rgba(20, 150, 143, 0.45);
+  border-radius: var(--radius);
+}
+
+.card-further {
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.12), rgba(24, 37, 60, 0.92));
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  border-radius: var(--radius);
+}

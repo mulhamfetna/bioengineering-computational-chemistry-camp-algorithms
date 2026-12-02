@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Algorithms II — MD Engines, Ensembles &amp; Trajectory Analysis</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%2314968f'/></svg>" />
+    <link rel="stylesheet" href="../vendor/reveal/reset.css" />
+    <link rel="stylesheet" href="../vendor/reveal/reveal.css" />
+    <link rel="stylesheet" href="../src/styles/theme.css" />
+    <link rel="stylesheet" href="../src/styles/slides.css" />
+  </head>
+  <body>
+    <div class="legend-pill">
+      <a class="badge" style="background:var(--bg-card); color:var(--text-primary); border:1px solid var(--border-subtle); text-decoration:none;" href="../index.html">← 3D Lab Portal</a>
+      <span class="badge badge-main">Teal = Live Main Content (120m)</span>
+      <span class="badge badge-further">Purple = Further Reading</span>
+    </div>
+
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <span class="badge badge-main">Module 2 · Algorithms II (Tue 19 Jan · 120 min)</span>
+          <h1 style="margin-top:0.6rem;">Integrators, Thermostats, Barostats &amp; Trajectory Analysis Maths</h1>
+          <p style="color:var(--text-muted); font-size:0.85em;">
+            Instructor: Mulham Fetna · Bioinformatics Explorer Computational Chemistry Training
+          </p>
+          <div class="slide-columns" style="margin-top:1.1rem;">
+            <div class="card-main slide-box">
+              <h3>Live Main Content (~90% of time)</h3>
+              <ul>
+                <li><strong>Type 1 Focus (GROMACS):</strong> Deep intuition on default algorithms + when research questions require switching.</li>
+                <li><strong>Space &amp; Forces:</strong> PBC, Cutoffs + Neighbour Lists, PME.</li>
+                <li><strong>Dynamics:</strong> Steepest Descent → Leap-frog &amp; Δt → LINCS/SETTLE.</li>
+                <li><strong>Ensembles &amp; Analysis:</strong> V-rescale, C-rescale/Parrinello–Rahman, RMSD/RMSF/PCA/Clustering/Block Averaging.</li>
+              </ul>
+            </div>
+            <div class="card-further slide-box">
+              <h3>Further Reading (Color-Coded Purple)</h3>
+              <ul>
+                <li><strong>Enhanced Sampling:</strong> Umbrella Sampling + WHAM, Metadynamics, REMD, Steered MD, FEP/TI.</li>
+                <li><strong>Kinetic Analysis:</strong> Markov State Models (MSM) &amp; TICA.</li>
+                <li>Alternative minimizers/integrators &amp; deep statistical mechanics notes.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <span class="badge badge-main">Module 2 Learning Order</span>
+          <h2>PBC → Forces → Minimization → Integrators → Constraints → Ensembles → Analysis</h2>
+          <p style="color:var(--text-muted); font-size:0.85em;">
+            Slides and embedded 3D Labs 4 &amp; 5 will be populated during Walkthrough Module 2.
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <script type="module">
+      import Reveal from '../vendor/reveal/reveal.mjs';
+      import RevealNotes from '../vendor/reveal/plugin/notes.mjs';
+      import RevealZoom from '../vendor/reveal/plugin/zoom.mjs';
+
+      Reveal.initialize({
+        hash: true,
+        slideNumber: 'c/t',
+        width: 1280,
+        height: 720,
+        margin: 0.06,
+        plugins: [RevealNotes, RevealZoom],
+      });
+    </script>
+  </body>
+</html>

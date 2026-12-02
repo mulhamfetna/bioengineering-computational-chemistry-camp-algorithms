@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Algorithms I — Protein Modelling, Docking &amp; AI Co-Folding</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%2314968f'/></svg>" />
+    <link rel="stylesheet" href="../vendor/reveal/reset.css" />
+    <link rel="stylesheet" href="../vendor/reveal/reveal.css" />
+    <link rel="stylesheet" href="../src/styles/theme.css" />
+    <link rel="stylesheet" href="../src/styles/slides.css" />
+  </head>
+  <body>
+    <div class="legend-pill">
+      <a class="badge" style="background:var(--bg-card); color:var(--text-primary); border:1px solid var(--border-subtle); text-decoration:none;" href="../index.html">← 3D Lab Portal</a>
+      <span class="badge badge-main">Teal = Live Main Content (90m)</span>
+      <span class="badge badge-further">Purple = Further Reading</span>
+    </div>
+
+    <div class="reveal">
+      <div class="slides">
+        <!-- Slide 1: Cover -->
+        <section>
+          <span class="badge badge-main">Module 1 · Algorithms I (Sat 9 Jan · 90 min)</span>
+          <h1 style="margin-top:0.55rem; font-size:2.15em;">Search Algorithms, Scoring Functions &amp; AI Structure Models</h1>
+          <p style="color:var(--text-muted); font-size:0.8em;">
+            Instructor: Mulham Fetna · Bioinformatics Explorer Computational Chemistry Training
+          </p>
+          <div class="slide-columns" style="margin-top:1rem;">
+            <div class="card-main slide-box">
+              <h3>Live Main Content (~85% of session)</h3>
+              <ul>
+                <li><strong>Type 2 Focus:</strong> Why different tools produce different structures/poses for the <em>same</em> complex—and when to trust each.</li>
+                <li><strong>Block 1.1 — Protein Modelling:</strong> SWISS-MODEL vs. AlphaFold2 (<code>pLDDT</code> vs. <code>PAE</code>).</li>
+                <li><strong>Block 1.2 — Ligand Binding:</strong> AutoDock Vina vs. Boltz-2 (+ Nanoparticle pitfall).</li>
+                <li><strong>Block 1.3 — Protein–Protein:</strong> HADDOCK vs. ClusPro (AIRs vs. FFT cluster size).</li>
+              </ul>
+            </div>
+            <div class="card-further slide-box">
+              <h3>Further Reading (Color-Coded Purple)</h3>
+              <ul>
+                <li><strong>MODELLER:</strong> Spatial restraints &amp; simulated annealing optimization.</li>
+                <li><strong>AutoDock 4:</strong> Lamarckian Genetic Algorithm &amp; precomputed grid maps.</li>
+                <li>Deeper architecture intuition (Evoformer triangle consistency, SE(3) IPA, diffusion denoising).</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 2: Why Tools Disagree -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">Why Two Tools Disagree on the Same Input</h2>
+            <span class="badge badge-main">Main Content · Framing</span>
+          </div>
+          <p style="font-size:0.78em; color:var(--text-muted); margin-top:0;">
+            Every tool in Module 1 answers two different algorithmic questions: <strong>(1) What space does it search?</strong> and <strong>(2) What quantity does it rank on?</strong>
+          </p>
+          <div class="card-main slide-box" style="font-size:0.68em;">
+            <table style="width:100%; border-collapse:collapse;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border-subtle); color:#5eead4;">
+                  <th style="text-align:left; padding:0.45rem;">Tool</th>
+                  <th style="text-align:left; padding:0.45rem;">What It Searches</th>
+                  <th style="text-align:left; padding:0.45rem;">What It Ranks On</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.4rem;"><strong>SWISS-MODEL</strong></td>
+                  <td style="padding:0.4rem;">Known template structures in the PDB</td>
+                  <td style="padding:0.4rem;">Alignment quality + QMEANDisCo</td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-subtle); color:#c4b5fd;">
+                  <td style="padding:0.4rem;"><strong>MODELLER</strong> <em>(Further Reading)</em></td>
+                  <td style="padding:0.4rem;">Conformations satisfying template restraints</td>
+                  <td style="padding:0.4rem;">Violation of objective function</td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.4rem;"><strong>AlphaFold2</strong></td>
+                  <td style="padding:0.4rem;">No PDB search—predicts from evolution</td>
+                  <td style="padding:0.4rem;"><code>pLDDT</code> (local) &amp; <code>PAE</code> (inter-domain)</td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.4rem;"><strong>AutoDock Vina</strong></td>
+                  <td style="padding:0.4rem;">Ligand poses (random restarts + BFGS)</td>
+                  <td style="padding:0.4rem;">Empirical energy score</td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-subtle);">
+                  <td style="padding:0.4rem;"><strong>HADDOCK / ClusPro</strong></td>
+                  <td style="padding:0.4rem;">Restraint-guided vs. exhaustive FFT grid</td>
+                  <td style="padding:0.4rem;">Cluster rank (energy+AIRs vs. cluster size)</td>
+                </tr>
+                <tr>
+                  <td style="padding:0.4rem;"><strong>Boltz-2</strong></td>
+                  <td style="padding:0.4rem;">Generates complex directly via diffusion</td>
+                  <td style="padding:0.4rem;">Model confidence + affinity head</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="takeaway-bar">
+            <strong>Takeaway:</strong> Disagreement is not a bug—each tool optimizes a different mathematical definition of "best."
+          </div>
+        </section>
+
+        <!-- Slide 3: SWISS-MODEL -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">Block 1.1 · SWISS-MODEL (Homology Modelling)</h2>
+            <span class="badge badge-main">Main Content · ~8 min</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>5-Step Pipeline (Copy &amp; Patch)</h3>
+              <ul>
+                <li><strong>1. Template Search:</strong> <code>BLAST</code> (fast raw sequence) vs. <code>HHblits</code> (statistical profiles—finds distant relatives).</li>
+                <li><strong>2. Target–Template Alignment:</strong> Maps your sequence onto template residues.</li>
+                <li><strong>3. Model Building (<code>ProMod3</code>):</strong> Copies conserved backbone; loops from fragments/geometry; side chains from rotamer library (lowest clash).</li>
+                <li><strong>4. Refinement:</strong> Short force-field minimization to clean bad bond geometry.</li>
+                <li><strong>5. Quality Score (<code>QMEANDisCo</code>):</strong> Checks distance patterns vs. real crystal structures.</li>
+              </ul>
+            </div>
+            <div class="card-main slide-box">
+              <h3>When to Trust — And When It Fails</h3>
+              <ul>
+                <li><strong>Great when:</strong> Template identity &gt; 40–50% and you want a specific functional conformation (e.g., holo vs. apo).</li>
+                <li><strong>Failure Mode 1 (Alignment Shift):</strong> Most modelling errors start at step 2. A shifted register cannot be fixed by refinement.</li>
+                <li><strong>Failure Mode 2 (Template Bias):</strong> On <em>Adenylate Kinase</em>, picking <code>4AKE</code> gives an open pocket while <code>1AKE</code> gives a closed pocket—100% identity, <strong>7.13 Å global RMSD</strong>!</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 4: AlphaFold2 -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">Block 1.1 · AlphaFold2 (Evolutionary Deep Learning)</h2>
+            <span class="badge badge-main">Main Content · ~10 min</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-main slide-box">
+              <h3>How It Works Without Copying a Template</h3>
+              <ul>
+                <li><strong>MSA Co-evolution:</strong> Thousands of orthologs reveal correlated mutations—if two positions mutate together across species, they likely touch in 3D.</li>
+                <li><strong>Evoformer:</strong> Exchanges information between sequence (MSA) and residue-pair tensors; <em>triangle updates</em> enforce geometric consistency.</li>
+                <li><strong>Structure Module (<code>IPA</code>):</strong> Invariant Point Attention predicts 3D coordinates independently of how the protein is rotated.</li>
+                <li><strong>Recycling:</strong> Feeds predicted coordinates back through the network to refine geometry.</li>
+              </ul>
+            </div>
+            <div class="card-main slide-box">
+              <h3><code>pLDDT</code> vs. <code>PAE</code> — The Docking Trap</h3>
+              <ul>
+                <li><strong><code>pLDDT</code> (0–100, per residue):</strong> Local accuracy inside each secondary-structure block.</li>
+                <li><strong><code>PAE</code> (Predicted Aligned Error, in Å):</strong> Uncertainty between pairs of residues—especially across two domains!</li>
+                <li><strong>Adenylate Kinase Reality Check:</strong> CORE aligns to <code>1.55 Å</code>, but the LID swings up to <code>23.95 Å</code>! High <code>pLDDT</code> inside both domains can still hide huge inter-domain <code>PAE</code>.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="takeaway-bar">
+            <strong>Golden Rule:</strong> Check <code>pLDDT</code> for local pocket quality, and ALWAYS check off-diagonal <code>PAE</code> before docking into an inter-domain cleft.
+          </div>
+        </section>
+
+        <!-- Slide 5: Further Reading - MODELLER & AF2 Math -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.45em;">Further Reading · MODELLER &amp; Geometric Mechanics</h2>
+            <span class="badge badge-further">Further Reading · Self-Paced</span>
+          </div>
+          <div class="slide-columns">
+            <div class="card-further slide-box">
+              <h3>MODELLER: Satisfaction of Spatial Restraints</h3>
+              <ul>
+                <li><strong>Different Philosophy:</strong> Doesn't copy template coordinates literally—extracts probability distributions of residue distances and dihedral angles as <em>rules</em>.</li>
+                <li><strong>Stereochemistry Prior:</strong> Adds bond-length/angle rules from known proteins.</li>
+                <li><strong>Optimization:</strong> Combines everything into one objective function, then minimizes via <strong>Conjugate Gradient + Simulated Annealing MD</strong>.</li>
+                <li><strong>When useful:</strong> Blending multiple templates or injecting experimental NMR/crosslink distances.</li>
+              </ul>
+            </div>
+            <div class="card-further slide-box">
+              <h3>Why Evoformer &amp; IPA Need Special Geometry</h3>
+              <ul>
+                <li><strong>Triangle Inequality Check:</strong> Real 3D distances satisfy triangle bounds (<i>d</i><sub>AC</sub> &le; <i>d</i><sub>AB</sub> + <i>d</i><sub>BC</sub>). Triangle attention/updates prevent physically impossible pair predictions.</li>
+                <li><strong>SE(3) Equivariance (IPA):</strong> Standard ML layers break if you rotate a PDB by 90°. IPA attaches a local coordinate frame to each residue backbone so predictions rotate smoothly with the molecule.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="takeaway-bar further">
+            <strong>Explore After Class:</strong> See <code>cases/case1_protein_modelling/server_guide.md</code> for running SWISS-MODEL, ColabFold, and a MODELLER script template.
+          </div>
+        </section>
+
+        <!-- Slide 6: Embedded Interactive Lab 1 -->
+        <section>
+          <div class="slide-header">
+            <h2 style="margin:0; font-size:1.35em;">Interactive 3D Lab 1 · Protein Modelling Detective</h2>
+            <span class="badge badge-main">Live Challenge · 4AKE vs. 1AKE</span>
+          </div>
+          <iframe class="embed-lab" src="../index.html?embed=lab1" title="Interactive Lab 1"></iframe>
+        </section>
+
+        <!-- Placeholder for upcoming blocks -->
+        <section>
+          <span class="badge badge-main">Next Up · Block 1.2 &amp; Block 1.3</span>
+          <h2>Ligand Docking (Vina vs. Boltz-2 + Nanoparticles) &amp; Protein–Protein Docking</h2>
+          <p style="color:var(--text-muted); font-size:0.85em;">
+            Populated in Walkthroughs 1.2 and 1.3.
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <script type="module">
+      import Reveal from '../vendor/reveal/reveal.mjs';
+      import RevealNotes from '../vendor/reveal/plugin/notes.mjs';
+      import RevealZoom from '../vendor/reveal/plugin/zoom.mjs';
+
+      Reveal.initialize({
+        hash: true,
+        slideNumber: 'c/t',
+        width: 1280,
+        height: 720,
+        margin: 0.05,
+        plugins: [RevealNotes, RevealZoom],
+      });
+    </script>
+  </body>
+</html>

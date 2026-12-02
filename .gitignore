@@ -1,0 +1,25 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+
+# Node / Portal build artifacts
+portal/node_modules/
+portal/dist/
+.DS_Store
+
+# Large raw MD trajectories & temporary GROMACS backup files
+cases/**/runs/
+cases/**/tmp/
+*.trr
+*.cpt
+\#*#
+*.log
+*.edr
+*.tpr
+
+# Keep curated lightweight processed outputs in precomputed/
+!cases/**/precomputed/**
+!portal/public/**
