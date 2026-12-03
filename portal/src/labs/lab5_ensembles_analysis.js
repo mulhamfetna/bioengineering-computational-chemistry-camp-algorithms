@@ -1,3 +1,5 @@
+import { getThemePalette } from '../theme.js';
+
 const SCENARIOS = [
   {
     prompt:
@@ -107,14 +109,15 @@ export function mountLab5(container) {
             <button class="btn btn-primary" data-ds="1l2y" style="flex:1; font-size:0.72rem;">1L2Y (100 ps)</button>
             <button class="btn btn-secondary" data-ds="3ptb" style="flex:1; font-size:0.72rem;">3PTB+BEN (15 ps)</button>
           </div>
-          <label id="wrap-unalign" style="display:none; align-items:center; gap:0.4rem; font-size:0.76rem; cursor:pointer;">
-            <input type="checkbox" id="chk-unalign" /> Skip Kabsch Alignment (Drift Trap!)
+          <label class="chk-row" id="wrap-unalign" style="display:none; margin-bottom:0;">
+            <input type="checkbox" id="chk-unalign" />
+            <span>Skip Kabsch Alignment (Drift Trap!)</span>
           </label>
         </div>
 
         <div id="ctrl-block" style="display:none; padding:0.7rem; background:var(--bg-card); border-radius:8px; margin-bottom:0.8rem;">
           <label style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:600; margin-bottom:0.35rem;">
-            Block Size (frames) <span id="blk-val" style="color:#5eead4;">5</span>
+            Block Size (frames) <span id="blk-val" style="color:var(--main-teal-text);">5</span>
           </label>
           <input type="range" id="blk-slider" min="1" max="20" value="5" style="width:100%;" />
           <p style="font-size:0.73rem; color:var(--text-muted); margin:0.35rem 0 0;">
@@ -145,19 +148,19 @@ export function mountLab5(container) {
         </div>
       </aside>
 
-      <section>
+      <section class="stage-col">
         <div id="lab5-viewport" class="viewport-3d" style="height:330px;">
           <div style="padding:1.4rem; color:var(--text-muted);">Loading GROMACS 1L2Y trajectory...</div>
         </div>
 
-        <div class="metric-grid" style="margin-top:0.75rem;">
+        <div class="metric-grid">
           <div class="metric-box">
             <div class="metric-label">V-rescale Temp SD</div>
-            <div class="metric-value" id="m5-vstd" style="color:#10b981;">—</div>
+            <div class="metric-value" id="m5-vstd" style="color:var(--ok-emerald);">—</div>
           </div>
           <div class="metric-box">
             <div class="metric-label">Berendsen Temp SD</div>
-            <div class="metric-value" id="m5-bstd" style="color:#f59e0b;">—</div>
+            <div class="metric-value" id="m5-bstd" style="color:var(--warn-amber);">—</div>
           </div>
           <div class="metric-box">
             <div class="metric-label">1L2Y Final RMSD</div>
@@ -169,10 +172,10 @@ export function mountLab5(container) {
           </div>
         </div>
 
-        <div class="panel" style="margin-top:0.85rem;">
-          <strong id="plot5-title" style="font-size:0.9rem; display:block; margin-bottom:0.4rem;">Real GROMACS NVT Temperature: V-rescale vs. Berendsen</strong>
-          <canvas id="plot5-canvas" width="760" height="230" style="width:100%; height:230px; border-radius:8px; border:1px solid var(--border-subtle); display:block;"></canvas>
-          <div id="lab5-explain" style="margin-top:0.6rem; font-size:0.82rem; color:var(--text-muted);"></div>
+        <div class="panel">
+          <strong id="plot5-title" style="font-size:0.88rem; color:var(--bioex-navy); display:block; margin-bottom:0.35rem;">Real GROMACS NVT Temperature: V-rescale vs. Berendsen</strong>
+          <canvas id="plot5-canvas" width="760" height="215" class="plot-canvas-wide"></canvas>
+          <div id="lab5-explain" style="margin-top:0.5rem; font-size:0.82rem; color:var(--text-muted);"></div>
         </div>
       </section>
     </div>
@@ -233,19 +236,20 @@ export function mountLab5(container) {
   }
 
   function drawPlot() {
+    const pal = getThemePalette();
     const canvas = container.querySelector('#plot5-canvas');
     const ctx = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
-    ctx.fillStyle = '#060b13';
+    ctx.fillStyle = pal.bgCanvas;
     ctx.fillRect(0, 0, w, h);
 
-    const padL = 62, padR = 24, padT = 26, padB = 30;
+    const padL = 62, padR = 24, padT = 36, padB = 30;
     const pw = w - padL - padR, ph = h - padT - padB;
     const expEl = container.querySelector('#lab5-explain');
 
     if (activeTab === 'thermostat') {
       if (!data4) return;
-      ctx.strokeStyle = 'rgba(158,176,199,0.25)';
+      ctx.strokeStyle = pal.axis;
       ctx.strokeRect(padL, padT, pw, ph);
       const y1 = data4.nvt_vrescale.temp_k;
       const y2 = data4.nvt_berendsen.temp_k;
@@ -265,19 +269,19 @@ export function mountLab5(container) {
         });
         ctx.stroke();
       };
-      drawLine(y1, '#10b981');
-      drawLine(y2, '#f59e0b');
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillStyle = '#10b981';
-      ctx.fillText(`V-rescale (SD ${data4.meta.vrescale_temp_std} K — true canonical spread)`, padL + 10, padT + 16);
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillText(`Berendsen (SD ${data4.meta.berendsen_temp_std} K — artificially damped!)`, padL + 10, padT + 34);
+      drawLine(y1, pal.emerald);
+      drawLine(y2, pal.amber);
+      ctx.font = 'bold 11.5px Inter, sans-serif';
+      ctx.fillStyle = pal.emerald;
+      ctx.fillText(`● V-rescale (SD ${data4.meta.vrescale_temp_std} K — true canonical spread)`, padL, 19);
+      ctx.fillStyle = pal.amber;
+      ctx.fillText(`● Berendsen (SD ${data4.meta.berendsen_temp_std} K — artificially damped)`, padL + 335, 19);
       expEl.innerHTML =
         '<strong>Thermostat &amp; Barostat Rule:</strong> <code>V-rescale</code> (T) and <code>C-rescale</code> (P) include stochastic terms for exact NVT/NPT thermodynamics. GROMACS 2025.4 refuses <code>Berendsen</code> for production runs without <code>-maxwarn</code>.';
     } else if (activeTab === 'analysis') {
       const ds = datasetKey === '1l2y' ? data4 : data2;
       if (!ds) return;
-      ctx.strokeStyle = 'rgba(158,176,199,0.25)';
+      ctx.strokeStyle = pal.axis;
       ctx.strokeRect(padL, padT, pw, ph);
 
       if (analysisKind === 'rmsf') {
@@ -289,15 +293,15 @@ export function mountLab5(container) {
           ctx.fillStyle = rmsfColor(v, Math.min(...ys), Math.max(...ys));
           ctx.fillRect(padL + i * bw, padT + ph - bh, Math.max(1.5, bw - 1), bh);
         });
-        ctx.fillStyle = '#eef4fb';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.fillText(`${datasetKey.toUpperCase()} Per-Residue RMSF (nm) — Notice Flexible Loops vs Rigid Core`, padL + 8, padT + 16);
+        ctx.fillStyle = pal.text;
+        ctx.font = 'bold 11.5px Inter, sans-serif';
+        ctx.fillText(`${datasetKey.toUpperCase()} Per-Residue RMSF (nm) — Flexible Loops vs. Rigid Core`, padL, 19);
         expEl.innerHTML =
           '<strong>RMSF (Per-Residue):</strong> Red bars match red flexible loop/terminus regions in the 3D Trp-cage movie above; blue bars are the rigid hydrophobic core.';
       } else if (analysisKind === 'rmsd') {
         const ys = ds.rmsd.nm.map((v, i) => (unalignedTrap ? v + 0.012 * i : v));
         const minY = 0, maxY = Math.max(0.25, Math.max(...ys) * 1.1);
-        ctx.strokeStyle = unalignedTrap ? '#f43f5e' : '#38bdf8';
+        ctx.strokeStyle = unalignedTrap ? pal.rose : pal.teal;
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ys.forEach((v, i) => {
@@ -307,19 +311,18 @@ export function mountLab5(container) {
           else ctx.lineTo(px, py);
         });
         ctx.stroke();
-        ctx.fillStyle = unalignedTrap ? '#fda4af' : '#eef4fb';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.fillStyle = unalignedTrap ? pal.rose : pal.text;
+        ctx.font = 'bold 11.5px Inter, sans-serif';
         ctx.fillText(
           unalignedTrap
             ? 'Unaligned Drift Trap! Rigid protein diffusion/tumbling fakes unfolding'
-            : `${datasetKey.toUpperCase()} Aligned Backbone RMSD (nm) vs Time`,
-          padL + 8,
-          padT + 16
+            : `${datasetKey.toUpperCase()} Aligned Backbone RMSD (nm) vs. Time`,
+          padL,
+          19
         );
         expEl.innerHTML =
           '<strong>RMSD (Time Series):</strong> Measures global drift over time. Always align backbone via Kabsch superposition first, or tumbling mimics unfolding!';
       } else {
-        // PCA projection
         const pc1 = data4 ? data4.pca.pc1 : [];
         const pc2 = data4 ? data4.pca.pc2 : [];
         if (!pc1.length) return;
@@ -329,20 +332,20 @@ export function mountLab5(container) {
           const px = padL + ((x - minX) / Math.max(1e-4, maxX - minX)) * pw;
           const py = padT + ph - ((pc2[i] - minY) / Math.max(1e-4, maxY - minY)) * ph;
           const t = i / pc1.length;
-          ctx.fillStyle = `rgb(${Math.round(56 + 190 * t)}, ${Math.round(189 - 80 * t)}, ${Math.round(248 - 160 * t)})`;
+          ctx.fillStyle = `rgb(${Math.round(40 + 185 * t)}, ${Math.round(136 - 45 * t)}, ${Math.round(180 - 110 * t)})`;
           ctx.beginPath();
           ctx.arc(px, py, 3.6, 0, Math.PI * 2);
           ctx.fill();
         });
-        ctx.fillStyle = '#eef4fb';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.fillText('1L2Y PCA Essential Dynamics (PC1 vs PC2, Blue Start → Amber End)', padL + 8, padT + 16);
+        ctx.fillStyle = pal.text;
+        ctx.font = 'bold 11.5px Inter, sans-serif';
+        ctx.fillText('1L2Y PCA Essential Dynamics (PC1 vs PC2, Teal Start → Amber End)', padL, 19);
         expEl.innerHTML =
           '<strong>PCA Maths:</strong> Eigendecomposition of the 3N×3N positional covariance matrix isolates dominant collective motions (PC1/PC2) from random thermal noise.';
       }
     } else if (activeTab === 'block') {
       if (!data4) return;
-      ctx.strokeStyle = 'rgba(158,176,199,0.25)';
+      ctx.strokeStyle = pal.axis;
       ctx.strokeRect(padL, padT, pw, ph);
       const vals = data4.rmsd.nm;
       const sePoints = [];
@@ -360,7 +363,7 @@ export function mountLab5(container) {
         sePoints.push({ b, se: Math.sqrt(variance / nb) });
       }
       const maxSe = Math.max(...sePoints.map((p) => p.se)) * 1.15;
-      ctx.strokeStyle = '#14b8a6';
+      ctx.strokeStyle = pal.teal;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       sePoints.forEach((pt, idx) => {
@@ -375,26 +378,29 @@ export function mountLab5(container) {
       if (cur) {
         const cx = padL + ((cur.b - 1) / Math.max(1, sePoints.length - 1)) * pw;
         const cy = padT + ph - (cur.se / maxSe) * ph;
-        ctx.fillStyle = '#f59e0b';
+        ctx.fillStyle = pal.amber;
         ctx.beginPath();
         ctx.arc(cx, cy, 6, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#eef4fb';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.fillText(`Block Size B = ${cur.b} frames → True Error Estimate = ±${cur.se.toFixed(4)} nm`, padL + 8, padT + 16);
+        ctx.fillStyle = pal.text;
+        ctx.font = 'bold 11.5px Inter, sans-serif';
+        ctx.fillText(`Block Size B = ${cur.b} frames → True Error Estimate = ±${cur.se.toFixed(4)} nm`, padL, 19);
       }
       expEl.innerHTML =
         '<strong>Why Naive Error Lies:</strong> At <code>B = 1</code>, correlated adjacent frames understate error. As <code>B</code> grows past the autocorrelation time, the curve plateaus (or keeps climbing if the run is too short!).';
     } else {
-      // Metadynamics 1D landscape
-      ctx.strokeStyle = 'rgba(158,176,199,0.25)';
+      ctx.strokeStyle = pal.axis;
       ctx.strokeRect(padL, padT, pw, ph);
       const xMin = -1.8, xMax = 1.8;
       const toPx = (x) => padL + ((x - xMin) / (xMax - xMin)) * pw;
-      const toPy = (y) => padT + ph - (y / 4.2) * ph;
+      const toPy = (y) => padT + ph - ((y + 0.85) / 6.25) * ph;
 
-      // Base double well (dashed)
-      ctx.strokeStyle = '#64748b';
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, pw, ph);
+      ctx.clip();
+
+      ctx.strokeStyle = pal.muted;
       ctx.lineWidth = 1.6;
       ctx.setLineDash([5, 4]);
       ctx.beginPath();
@@ -407,10 +413,9 @@ export function mountLab5(container) {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Bias-filled effective potential
       if (metaMode === 'meta') {
-        ctx.strokeStyle = '#a78bfa';
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = pal.purple;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         for (let i = 0; i <= 140; i++) {
           const x = xMin + (i / 140) * (xMax - xMin);
@@ -421,21 +426,21 @@ export function mountLab5(container) {
         ctx.stroke();
       }
 
-      // Walker ball
       const curY = baseDoubleWell(metaPos) + (metaMode === 'meta' ? evalBias(metaPos) : 0);
-      ctx.fillStyle = metaPos > 0.2 ? '#10b981' : '#f59e0b';
+      ctx.fillStyle = metaPos > 0.2 ? pal.emerald : pal.amber;
       ctx.beginPath();
       ctx.arc(toPx(metaPos), toPy(curY) - 6, 7.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
 
-      ctx.fillStyle = '#eef4fb';
-      ctx.font = 'bold 12px sans-serif';
+      ctx.fillStyle = pal.text;
+      ctx.font = 'bold 11.5px Inter, sans-serif';
       ctx.fillText(
         metaMode === 'meta'
           ? `Metadynamics (Purple = Sand Hills: ${metaHills.length} deposited) → ${metaPos > 0.2 ? 'Escaped Barrier!' : 'Filling Left Well...'}`
           : 'Standard MD: Trapped in Left Minimum (Cannot Cross Barrier)',
-        padL + 8,
-        padT + 16
+        padL,
+        19
       );
       expEl.innerHTML =
         '<strong>Further Reading (Metadynamics):</strong> Standard MD bounces inside the left well endlessly. Metadynamics deposits Gaussian repulsive "sand hills" until the system spills over the energy barrier.';
@@ -453,7 +458,9 @@ export function mountLab5(container) {
 
   function syncUI() {
     container.querySelectorAll('[data-tab]').forEach((b) => {
-      b.className = `btn ${b.dataset.tab === activeTab ? 'btn-primary' : 'btn-secondary'}`;
+      const active = b.dataset.tab === activeTab;
+      const cls = active ? (b.dataset.tab === 'meta' ? 'btn-purple' : 'btn-primary') : 'btn-secondary';
+      b.className = `btn ${cls}`;
     });
     container.querySelectorAll('[data-ak]').forEach((b) => {
       b.className = `btn ${b.dataset.ak === analysisKind ? 'btn-primary' : 'btn-secondary'}`;
@@ -491,7 +498,7 @@ export function mountLab5(container) {
     sc.options.forEach((opt) => {
       const btn = document.createElement('button');
       btn.className = 'btn btn-secondary';
-      btn.style.cssText = 'text-align:left; justify-content:flex-start; font-size:0.75rem; padding:0.4rem 0.6rem; white-space:normal;';
+      btn.style.cssText = 'text-align:left; justify-content:flex-start; font-size:0.72rem; padding:0.32rem 0.55rem; line-height:1.28; white-space:normal;';
       btn.textContent = opt.label;
       btn.addEventListener('click', () => {
         if (opt.ok) {
@@ -499,15 +506,15 @@ export function mountLab5(container) {
             answered[scenarioIdx] = true;
             score += 1;
           }
-          btn.style.borderColor = '#10b981';
-          btn.style.background = 'rgba(16,185,129,0.18)';
-          fbEl.style.color = '#34d399';
+          btn.style.borderColor = 'var(--ok-emerald)';
+          btn.style.background = 'rgba(16,185,129,0.16)';
+          fbEl.style.color = 'var(--ok-emerald)';
           fbEl.textContent = sc.explain;
           container.querySelector('#l5-quiz-score').textContent = `Score: ${score} / ${SCENARIOS.length}`;
         } else {
-          btn.style.borderColor = '#f43f5e';
-          btn.style.background = 'rgba(244,63,94,0.16)';
-          fbEl.style.color = '#fda4af';
+          btn.style.borderColor = 'var(--danger-rose)';
+          btn.style.background = 'rgba(244,63,94,0.14)';
+          fbEl.style.color = 'var(--danger-rose)';
           fbEl.textContent = 'Not quite—revisit ensemble physics and autocorrelation in MD.';
         }
       });
@@ -607,7 +614,7 @@ export function mountLab5(container) {
 
       const vp = container.querySelector('#lab5-viewport');
       vp.innerHTML = '';
-      viewer = window.$3Dmol.createViewer(vp, { backgroundColor: '#060b13' });
+      viewer = window.$3Dmol.createViewer(vp, { backgroundColor: getThemePalette().bg3d });
       renderFrame();
       drawPlot();
 
@@ -618,11 +625,21 @@ export function mountLab5(container) {
       }, 220);
     })
     .catch((err) => {
-      container.querySelector('#lab5-viewport').innerHTML = `<div style="padding:1.4rem; color:#fda4af;">Failed to load Case 4/2 MD data: ${err.message}</div>`;
+      container.querySelector('#lab5-viewport').innerHTML = `<div style="padding:1.4rem; color:var(--danger-rose);">Failed to load Case 4/2 MD data: ${err.message}</div>`;
     });
+
+  const onTheme = () => {
+    drawPlot();
+    if (viewer) {
+      viewer.setBackgroundColor(getThemePalette().bg3d);
+      renderFrame();
+    }
+  };
+  window.addEventListener('bioex-theme-change', onTheme);
 
   return () => {
     destroyed = true;
+    window.removeEventListener('bioex-theme-change', onTheme);
     if (playTimer) clearInterval(playTimer);
     if (metaTimer) clearInterval(metaTimer);
     viewer = null;

@@ -1,3 +1,5 @@
+import { getThemePalette } from '../theme.js';
+
 const SCENARIOS = [
   {
     prompt:
@@ -99,7 +101,7 @@ export function mountLab2(container) {
         </div>
 
         <div class="control-group">
-          <label>Ranked Pose Mode <span id="pose-label" style="color:#5eead4;">#1</span></label>
+          <label>Ranked Pose Mode <span id="pose-label" style="color:var(--main-teal-text);">#1</span></label>
           <input type="range" id="pose-slider" min="0" max="8" value="0" />
           <div style="display:flex; gap:0.75rem; margin-top:0.45rem; font-size:0.78rem;">
             <label style="display:flex; align-items:center; gap:0.35rem; font-weight:500; cursor:pointer;">
@@ -149,12 +151,12 @@ export function mountLab2(container) {
         </div>
       </aside>
 
-      <section>
-        <div id="lab2-viewport" class="viewport-3d" style="height:370px;">
+      <section class="stage-col">
+        <div id="lab2-viewport" class="viewport-3d" style="height:360px;">
           <div style="padding:1.4rem; color:var(--text-muted);">Loading 3PTB + Benzamidine docking results...</div>
         </div>
 
-        <div class="metric-grid" style="margin-top:0.75rem;">
+        <div class="metric-grid">
           <div class="metric-box">
             <div class="metric-label">Vina Affinity</div>
             <div class="metric-value" id="m2-aff">—</div>
@@ -173,13 +175,13 @@ export function mountLab2(container) {
           </div>
         </div>
 
-        <div class="panel" style="margin-top:0.85rem;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
-            <strong id="sim-title" style="font-size:0.9rem;">2D Energy Landscape · Vina (ILS + BFGS)</strong>
-            <span id="sim-status" style="font-size:0.78rem; color:#5eead4;">Ready</span>
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <strong id="sim-title" style="font-size:0.88rem; color:var(--bioex-navy);">2D Energy Landscape · Vina (ILS + BFGS)</strong>
+            <span id="sim-status" style="font-size:0.78rem; color:var(--main-teal-text); font-weight:600;">Ready</span>
           </div>
-          <canvas id="sim-canvas" width="760" height="230" style="width:100%; height:230px; border-radius:8px; border:1px solid var(--border-subtle); display:block;"></canvas>
-          <div id="lab2-explain" style="margin-top:0.65rem; font-size:0.82rem; color:var(--text-muted);"></div>
+          <canvas id="sim-canvas" class="plot-canvas-wide" width="760" height="220"></canvas>
+          <div id="lab2-explain" style="margin-top:0.55rem; font-size:0.82rem; color:var(--text-muted);"></div>
         </div>
       </section>
     </div>
@@ -206,8 +208,9 @@ export function mountLab2(container) {
     viewer.removeAllModels();
     viewer.removeAllShapes();
 
+    const pal = getThemePalette();
     const mRec = viewer.addModel(data.receptor_pdb, 'pdb');
-    mRec.setStyle({}, { cartoon: { color: '#475569', opacity: 0.85 } });
+    mRec.setStyle({}, { cartoon: { color: pal.receptorColor, opacity: 0.85 } });
     // Highlight Asp189 S1 anchor residue
     mRec.setStyle({ resi: 189 }, { stick: { color: '#38bdf8', radius: 0.22 } });
 
@@ -228,7 +231,7 @@ export function mountLab2(container) {
       container.querySelector('#m2-aff').textContent = `${pose.affinity_kcal.toFixed(2)} kcal/mol`;
       const rmsdEl = container.querySelector('#m2-rmsd');
       rmsdEl.textContent = `${pose.rmsd_vs_crystal.toFixed(2)} Å`;
-      rmsdEl.style.color = goodHit ? '#10b981' : '#f43f5e';
+      rmsdEl.style.color = goodHit ? 'var(--ok-emerald)' : 'var(--danger-rose)';
     }
 
     if (box) {
@@ -238,26 +241,26 @@ export function mountLab2(container) {
         viewer.addBox({
           center: { x: box.center[0], y: box.center[1], z: box.center[2] },
           dimensions: { w: box.size[0], h: box.size[1], d: box.size[2] },
-          color: expKey === 'shifted' ? '#f43f5e' : '#14b8a6',
+          color: expKey === 'shifted' ? '#e11d48' : '#288888',
           wireframe: true,
         });
       }
     }
 
-    if (expKey === 'shifted') {
+    if (expKey === 'shifted' || expKey === 'blind1') {
       viewer.zoomTo();
+      viewer.zoom(0.85);
     } else {
-      viewer.zoomTo({ resi: 189 }, 750);
+      viewer.zoomTo({ resi: 189 }, 400);
       viewer.zoom(0.8);
     }
     viewer.render();
   }
 
-  // Draw static 2D energy landscape background once onto offscreen canvas
-  let bgCanvas = null;
   function buildLandscapeBg() {
+    const pal = getThemePalette();
     const w = 760;
-    const h = 230;
+    const h = 220;
     bgCanvas = document.createElement('canvas');
     bgCanvas.width = w;
     bgCanvas.height = h;
@@ -268,12 +271,18 @@ export function mountLab2(container) {
       for (let px = 0; px < w; px++) {
         const x = px / (w - 1);
         const e = evalEnergy(x, y, scoringTrap);
-        // Map [-10, +1] -> dark deep teal valleys vs muted slate peaks
         const norm = clamp((-e + 0.5) / 10.5, 0, 1);
         const idx = (py * w + px) * 4;
-        img.data[idx] = Math.round(11 + 28 * norm);
-        img.data[idx + 1] = Math.round(20 + 145 * Math.pow(norm, 1.3));
-        img.data[idx + 2] = Math.round(38 + 135 * norm);
+        if (pal.dark) {
+          img.data[idx] = Math.round(11 + 28 * norm);
+          img.data[idx + 1] = Math.round(20 + 145 * Math.pow(norm, 1.3));
+          img.data[idx + 2] = Math.round(38 + 135 * norm);
+        } else {
+          // Crisp BioEx light ice -> deep teal valley contour
+          img.data[idx] = Math.round(241 - 195 * Math.pow(norm, 1.1));
+          img.data[idx + 1] = Math.round(245 - 105 * Math.pow(norm, 1.2));
+          img.data[idx + 2] = Math.round(249 - 105 * Math.pow(norm, 1.2));
+        }
         img.data[idx + 3] = 255;
       }
     }
@@ -286,7 +295,9 @@ export function mountLab2(container) {
     return { x0: 0.08, x1: 0.92, y0: 0.08, y1: 0.92 };
   }
 
+  let bgCanvas = null;
   function drawSimCanvas() {
+    const pal = getThemePalette();
     const canvas = container.querySelector('#sim-canvas');
     const ctx = canvas.getContext('2d');
     const w = canvas.width;
@@ -294,30 +305,32 @@ export function mountLab2(container) {
     if (!bgCanvas) buildLandscapeBg();
     ctx.drawImage(bgCanvas, 0, 0);
 
-    // Annotate True Native & Decoy basins
     const drawMarker = (fx, fy, label, col) => {
       const cx = fx * w;
       const cy = fy * h;
       ctx.strokeStyle = col;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.arc(cx, cy, 11, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.font = 'bold 11.5px Inter, sans-serif';
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = pal.dark ? 'rgba(8, 14, 25, 0.86)' : 'rgba(255, 255, 255, 0.9)';
+      ctx.fillRect(cx + 12, cy - 10, tw + 10, 19);
       ctx.fillStyle = col;
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillText(label, cx + 14, cy + 4);
+      ctx.fillText(label, cx + 17, cy + 4);
     };
-    drawMarker(0.32, 0.36, scoringTrap ? 'Native (-7.8)' : 'Native (-9.4)', '#10b981');
-    drawMarker(0.72, 0.68, scoringTrap ? 'Decoy (-8.6 BUG!)' : 'Decoy (-6.9)', scoringTrap ? '#f43f5e' : '#f59e0b');
+    drawMarker(0.32, 0.36, scoringTrap ? 'Native (-7.8)' : 'Native (-9.4)', pal.emerald);
+    drawMarker(0.72, 0.68, scoringTrap ? 'Decoy (-8.6 BUG!)' : 'Decoy (-6.9)', scoringTrap ? pal.rose : pal.amber);
 
     const box = getBoxBounds();
     if (box) {
       ctx.save();
-      ctx.strokeStyle = simShifted ? '#f43f5e' : '#5eead4';
+      ctx.strokeStyle = simShifted ? pal.rose : pal.teal;
       ctx.lineWidth = 2;
       ctx.setLineDash([7, 5]);
       ctx.strokeRect(box.x0 * w, box.y0 * h, (box.x1 - box.x0) * w, (box.y1 - box.y0) * h);
-      ctx.fillStyle = simShifted ? '#fda4af' : '#5eead4';
+      ctx.fillStyle = simShifted ? pal.rose : pal.teal;
       ctx.font = 'bold 11px sans-serif';
       ctx.fillText(simShifted ? 'Misplaced Grid Box' : 'Search Grid Box', box.x0 * w + 6, box.y0 * h + 14);
       ctx.restore();
@@ -498,7 +511,7 @@ export function mountLab2(container) {
     sc.options.forEach((opt) => {
       const btn = document.createElement('button');
       btn.className = 'btn btn-secondary';
-      btn.style.cssText = 'text-align:left; justify-content:flex-start; font-size:0.75rem; padding:0.4rem 0.6rem; white-space:normal;';
+      btn.style.cssText = 'text-align:left; justify-content:flex-start; font-size:0.72rem; padding:0.32rem 0.55rem; line-height:1.28; white-space:normal;';
       btn.textContent = opt.label;
       btn.addEventListener('click', () => {
         if (opt.ok) {
@@ -506,15 +519,15 @@ export function mountLab2(container) {
             answered[scenarioIdx] = true;
             score += 1;
           }
-          btn.style.borderColor = '#10b981';
-          btn.style.background = 'rgba(16,185,129,0.18)';
-          fbEl.style.color = '#34d399';
+          btn.style.borderColor = 'var(--ok-emerald)';
+          btn.style.background = 'rgba(16,185,129,0.16)';
+          fbEl.style.color = 'var(--ok-emerald)';
           fbEl.textContent = sc.explain;
           container.querySelector('#l2-quiz-score').textContent = `Score: ${score} / ${SCENARIOS.length}`;
         } else {
-          btn.style.borderColor = '#f43f5e';
-          btn.style.background = 'rgba(244,63,94,0.16)';
-          fbEl.style.color = '#fda4af';
+          btn.style.borderColor = 'var(--danger-rose)';
+          btn.style.background = 'rgba(244,63,94,0.14)';
+          fbEl.style.color = 'var(--danger-rose)';
           fbEl.textContent = 'Not quite—separate Search vs. Scoring vs. Empirical Bias and try again.';
         }
       });
@@ -610,16 +623,27 @@ export function mountLab2(container) {
       data = json;
       const vp = container.querySelector('#lab2-viewport');
       vp.innerHTML = '';
-      viewer = window.$3Dmol.createViewer(vp, { backgroundColor: '#060b13' });
+      viewer = window.$3Dmol.createViewer(vp, { backgroundColor: getThemePalette().bg3d });
       render3D();
       startSimulation();
     })
     .catch((err) => {
-      container.querySelector('#lab2-viewport').innerHTML = `<div style="padding:1.4rem; color:#fda4af;">Failed to load Case 2 data: ${err.message}</div>`;
+      container.querySelector('#lab2-viewport').innerHTML = `<div style="padding:1.4rem; color:var(--danger-rose);">Failed to load Case 2 data: ${err.message}</div>`;
     });
+
+  const onTheme = () => {
+    bgCanvas = null;
+    drawSimCanvas();
+    if (viewer) {
+      viewer.setBackgroundColor(getThemePalette().bg3d);
+      render3D();
+    }
+  };
+  window.addEventListener('bioex-theme-change', onTheme);
 
   return () => {
     destroyed = true;
+    window.removeEventListener('bioex-theme-change', onTheme);
     if (animTimer) clearInterval(animTimer);
     viewer = null;
   };

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Algorithms II — MD Engines, Ensembles &amp; Trajectory Analysis</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%2314968f'/></svg>" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23288888'/></svg>" />
     <link rel="stylesheet" href="../vendor/reveal/reset.css" />
     <link rel="stylesheet" href="../vendor/reveal/reveal.css" />
     <link rel="stylesheet" href="../src/styles/theme.css" />
@@ -12,35 +12,38 @@
   </head>
   <body>
     <div class="legend-pill">
-      <a class="badge" style="background:var(--bg-card); color:var(--text-primary); border:1px solid var(--border-subtle); text-decoration:none;" href="../index.html">← 3D Lab Portal</a>
-      <span class="badge badge-main">Teal = Live Main Content (120m)</span>
-      <span class="badge badge-further">Purple = Further Reading</span>
+      <div class="legend-group">
+        <a class="badge" style="background:var(--bg-surface); color:var(--bioex-navy); border:1px solid var(--border-subtle); text-decoration:none;" href="../index.html">← 3D Portal</a>
+        <span class="badge badge-main">Teal = Live Main Content (120m)</span>
+        <span class="badge badge-further">Purple = Further Reading</span>
+      </div>
+      <button class="theme-toggle-btn" data-theme-toggle type="button">🌙 Dark Mode</button>
     </div>
 
     <div class="reveal">
       <div class="slides">
         <!-- Slide 1: Cover -->
         <section>
-          <span class="badge badge-main">Module 2 · Algorithms II (Tue 19 Jan · 120 min)</span>
-          <h1 style="margin-top:0.55rem; font-size:2.1em;">Integrators, Thermostats, Barostats &amp; Trajectory Analysis Maths</h1>
-          <p style="color:var(--text-muted); font-size:0.8em;">
-            Instructor: Mulham Fetna · Bioinformatics Explorer Computational Chemistry Training
+          <span class="badge badge-main">Bioinformatics Explorer · Module 2 · Algorithms II (Tue 19 Jan · 120 min)</span>
+          <h1 style="margin-top:0.55rem; font-size:2.0em;">Integrators, Thermostats, Barostats &amp; Trajectory Analysis Maths</h1>
+          <p style="color:var(--text-muted); font-size:0.78em;">
+            Instructor: Mulham Fetna · Learning order: <code>PBC</code> &rarr; <code>Cutoff/PME</code> &rarr; <code>EM</code> &rarr; <code>Integrators</code> &rarr; <code>Constraints</code> &rarr; <code>Ensembles</code> &rarr; <code>Analysis</code>
           </p>
-          <div class="slide-columns" style="margin-top:1rem;">
+          <div class="slide-columns" style="margin-top:0.9rem;">
             <div class="card-main slide-box">
-              <h3>Type 1 Focus: Inside GROMACS (~90% of session)</h3>
+              <h3>Type 1 Focus: Inside GROMACS (~90% of time)</h3>
               <ul>
-                <li><strong>Learning Order:</strong> <code>PBC</code> &rarr; <code>Cutoff/PME</code> &rarr; <code>Minimization</code> &rarr; <code>Integrators</code> &rarr; <code>Constraints</code> &rarr; <code>Thermostats/Barostats</code> &rarr; <code>Analysis</code>.</li>
-                <li>Deep intuition on <strong>default algorithms</strong> so you set <code>.mdp</code> parameters purposefully.</li>
-                <li>When to switch away from defaults (e.g., Berendsen vs. V-rescale, Steepest Descent vs. CG).</li>
+                <li>Deep intuition on <strong>default algorithms</strong> so every <code>.mdp</code> parameter makes physical sense.</li>
+                <li>Why defaults fail if misused (e.g., missing <code>PME</code>, skipped minimization, huge <code>Δt</code>, <code>Berendsen</code> in production).</li>
+                <li>Exact maths behind <code>RMSD</code>, <code>RMSF</code>, <code>Clustering</code>, <code>PCA</code>, and <code>Block Averaging</code>.</li>
               </ul>
             </div>
             <div class="card-further slide-box">
-              <h3>Further Reading (Color-Coded Purple)</h3>
+              <h3>Further Reading (Purple)</h3>
               <ul>
-                <li><strong>Enhanced Sampling:</strong> Umbrella Sampling + WHAM, Metadynamics, REMD, Steered MD, FEP / TI.</li>
-                <li><strong>Kinetic Models:</strong> Markov State Models (MSM) &amp; TICA.</li>
-                <li>Alternative algorithms (SHAKE, L-BFGS, Nosé–Hoover, Langevin).</li>
+                <li><strong>Enhanced Sampling:</strong> Umbrella + WHAM, Metadynamics, REMD, Steered MD, FEP/TI.</li>
+                <li><strong>Kinetic Models:</strong> TICA &amp; Markov State Models (MSM).</li>
+                <li>Alternatives: <code>CG / L-BFGS</code>, <code>SHAKE</code>, <code>Nosé–Hoover</code>, <code>Langevin</code>, <code>Parrinello–Rahman</code>.</li>
               </ul>
             </div>
           </div>
@@ -49,50 +52,42 @@
         <!-- Slide 2: PBC -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">1. Periodic Boundary Conditions (PBC)</h2>
-            <span class="badge badge-main">Main Content · Default Box Setup</span>
+            <h2 style="margin:0; font-size:1.38em;">1. Periodic Boundary Conditions (PBC)</h2>
+            <span class="badge badge-main">Main Content · Animated Pac-Man Box</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>Why Repeat the Box Infinitely?</h3>
-              <ul>
-                <li>Hard box walls create unnatural surface tension &amp; vacuum artifacts unless you simulate an ocean.</li>
-                <li><strong>PBC Solution:</strong> Tile the simulation box infinitely in 3D (<em>Pac-Man walls</em>). Atoms leaving right re-enter left.</li>
-                <li><strong>Minimum Image Convention:</strong> Every pairwise distance is measured to the closest periodic copy.</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Live Motion · Why Raw Trajectories "Split" &amp; How trjconv Fixes It</div>
+              <canvas id="m2-pbc-anim" class="slide-canvas" width="650" height="270"></canvas>
             </div>
             <div class="card-main slide-box">
-              <h3>Solving the "Broken Protein Movie" Mystery</h3>
+              <h3>No Hard Walls, No Vacuum Artifacts</h3>
               <ul>
-                <li>In raw <code>.xtc</code> trajectories, a complex crossing a wall appears split on opposite corners with giant stretched bonds.</li>
-                <li>Nothing is physically broken—it is purely coordinate wrapping!</li>
-                <li><strong>Always run post-processing first:</strong> <code>gmx trjconv -pbc mol -center</code> before computing RMSD or rendering movies.</li>
+                <li>Box repeats infinitely in 3D; exiting right re-enters left (<em>minimum image convention</em>).</li>
+                <li><strong>Broken Movie Mystery:</strong> Split bonds across opposite corners are purely coordinate wrapping—never a chemical rupture!</li>
+                <li><strong>First analysis step:</strong> <code>gmx trjconv -pbc mol -center</code>.</li>
               </ul>
             </div>
           </div>
         </section>
 
-        <!-- Slide 3: Cutoffs + PME -->
+        <!-- Slide 3: Cutoffs & PME -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">2. Interactions: Verlet Neighbour List &amp; PME</h2>
-            <span class="badge badge-main">Main Content · Default Force Evaluation</span>
+            <h2 style="margin:0; font-size:1.38em;">2. Interactions: Verlet Neighbour List &amp; PME</h2>
+            <span class="badge badge-main">Main Content · Force Decay Curves</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>Short-Range: Cutoff + Neighbour List</h3>
-              <ul>
-                <li>Evaluating all <i>N</i>&sup2; pairs across 30,000+ atoms every 2 fs is impossible.</li>
-                <li>Van der Waals forces decay rapidly (<i>r</i><sup>&minus;6</sup>), so GROMACS truncates them at <code>rcoulomb / rvdw &approx; 1.0–1.2 nm</code>.</li>
-                <li><strong>Verlet Neighbour List:</strong> Caches pairs inside a slightly wider buffer radius and updates periodically—avoiding full distance checks every step.</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Simple Cutoff Discontinuity vs. Smooth Particle Mesh Ewald (PME)</div>
+              <canvas id="m2-pme-fig" class="slide-canvas" width="650" height="265"></canvas>
             </div>
             <div class="card-main slide-box">
-              <h3>Long-Range: Why <code>PME</code> Beats Simple Cutoffs</h3>
+              <h3>Fast Short-Range, Exact Long-Range</h3>
               <ul>
-                <li>Electrostatics (1/<i>r</i>) decay slowly—simple cutoffs cause violent energy jumps when charged ions cross 1.0 nm!</li>
-                <li><strong>Particle Mesh Ewald (<code>PME</code>):</strong> Splits charges into: (1) fast short-range direct sum + (2) smooth long-range reciprocal sum on a <strong>3D FFT grid</strong>.</li>
-                <li><strong>Rule:</strong> Always keep <code>coulombtype = PME</code> for charged/solvated biomolecules.</li>
+                <li><strong>Cutoff + Verlet List:</strong> Caches neighbors inside a buffered sphere so 30,000+ atoms aren't searched every step.</li>
+                <li><strong>Why <code>PME</code> Is Mandatory:</strong> 1/<i>r</i> charges decay slowly—cutting off at 1.0 nm injects fake energy kicks!</li>
+                <li><code>PME</code> solves short-range directly + long-range smoothly on a <strong>3D FFT grid</strong>.</li>
               </ul>
             </div>
           </div>
@@ -101,23 +96,19 @@
         <!-- Slide 4: Energy Minimization -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">3. Energy Minimization: Steepest Descent vs. CG / L-BFGS</h2>
-            <span class="badge badge-main">Main Content · Preparing the Structure</span>
+            <h2 style="margin:0; font-size:1.38em;">3. Energy Minimization: Steepest Descent vs. CG / L-BFGS</h2>
+            <span class="badge badge-main">Main Content · Real 1L2Y Curve</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>Default: Steepest Descent (<code>integrator = steep</code>)</h3>
-              <ul>
-                <li>Docked poses and added solvent boxes start with severe steric clashes (huge forces).</li>
-                <li>Steepest Descent simply steps downhill along the negative force vector (&minus;&nabla;<i>V</i>).</li>
-                <li><strong>Why default:</strong> Simple, robust, never blows up from bad local curvature—always Step 1.</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Real GROMACS 1L2Y Potential Energy Relaxation (steep)</div>
+              <canvas id="m2-em-fig" class="slide-canvas" width="650" height="265"></canvas>
             </div>
-            <div class="card-further slide-box">
-              <h3>Alternatives: Conjugate Gradient &amp; L-BFGS</h3>
+            <div class="card-main slide-box">
+              <h3>Always Clear Clashes First</h3>
               <ul>
-                <li><strong>Further Reading / Switch:</strong> Uses gradient history (CG) or approximate curvature (L-BFGS) to converge closer to the true minimum.</li>
-                <li>Can fail if starting from severe overlaps, so only switch <em>after</em> Steepest Descent clears clashes (e.g., before normal-mode analysis).</li>
+                <li><strong>Default (<code>steep</code>):</strong> Steps downhill along negative force (&minus;&nabla;<i>V</i>). Rock-solid even on brutal initial overlaps.</li>
+                <li><strong style="color:var(--further-purple-text);">CG / L-BFGS (Further Reading):</strong> Uses curvature/history to reach tight minima faster <em>after</em> clashes are gone.</li>
               </ul>
             </div>
           </div>
@@ -126,23 +117,20 @@
         <!-- Slide 5: Integrators & Time Step -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">4. Integrators: Verlet, Leap-Frog &amp; Time Step (&Delta;t)</h2>
-            <span class="badge badge-main">Main Content · Heart of the MD Loop</span>
+            <h2 style="margin:0; font-size:1.38em;">4. Integrators: Verlet, Leap-Frog &amp; Time Step (&Delta;t)</h2>
+            <span class="badge badge-main">Main Content · Animated Timeline &amp; Stability</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>GROMACS Default: Leap-Frog (<code>integrator = md</code>)</h3>
-              <ul>
-                <li><strong>Verlet / Velocity Verlet:</strong> Time-reversible, symplectic integrators that keep energy stable over millions of steps (unlike naive Euler integration).</li>
-                <li><strong>Leap-frog:</strong> Mathematically equivalent to Verlet—updates velocities at half-steps (<i>t</i> + &Delta;<i>t</i>/2) and positions at whole steps (<i>t</i> + &Delta;<i>t</i>).</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Animated Leap-Frog Steps &amp; Symplectic Energy Stability</div>
+              <canvas id="m2-leapfrog-anim" class="slide-canvas" width="650" height="270"></canvas>
             </div>
             <div class="card-main slide-box">
-              <h3>Time Step (&Delta;t): Why 1–2 fs Is Safe</h3>
+              <h3>Heart of the MD Loop</h3>
               <ul>
-                <li>&Delta;<i>t</i> must be smaller than the fastest vibration, or atoms step right through repulsive walls in one tick.</li>
-                <li><strong>1–2 fs:</strong> Standard safe window (with H-bond constraints).</li>
-                <li><strong>Too big (&ge; 4–5 fs):</strong> Energy explodes, velocities hit <code>NaN</code>, and GROMACS aborts!</li>
+                <li><strong><code>integrator = md</code> (Leap-frog):</strong> Updates velocities at half-steps (<i>t</i> + &Delta;<i>t</i>/2) and positions at whole steps (<i>t</i> + &Delta;<i>t</i>).</li>
+                <li><strong>Symplectic Stability:</strong> Bounded energy over millions of steps (unlike Euler drift).</li>
+                <li><strong>Time Step (&Delta;t):</strong> <code>1–2 fs</code> safe; pushing <code>1L2Y</code> to <code>6 fs</code> crashed locally with <code>exit -11</code>!</li>
               </ul>
             </div>
           </div>
@@ -151,58 +139,45 @@
         <!-- Slide 6: Constraints -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">5. Bond Constraints: LINCS &amp; SETTLE vs. SHAKE</h2>
-            <span class="badge badge-main">Main Content · Unlocking &Delta;t = 2 fs</span>
+            <h2 style="margin:0; font-size:1.38em;">5. Bond Constraints: LINCS &amp; SETTLE vs. SHAKE</h2>
+            <span class="badge badge-main">Main Content · Vibration Frequency Wave</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>Defaults: <code>LINCS</code> + <code>SETTLE</code></h3>
-              <ul>
-                <li><strong>Why freeze H-bonds?</strong> Light C–H / N–H / O–H bonds vibrate every ~10 fs, trapping unconstrained MD at &Delta;<i>t</i> &le; 0.5–1 fs.</li>
-                <li><strong><code>LINCS</code>:</strong> Non-iterative matrix projection that fixes H-bond lengths cleanly across parallel CPUs/GPUs—doubling MD speed (&Delta;<i>t</i> = 2 fs).</li>
-                <li><strong><code>SETTLE</code>:</strong> Exact analytical rigid solver for 3-atom water (80–90% of all atoms!).</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Animated C–H Fast Vibration vs. LINCS Projection (2x Speedup)</div>
+              <canvas id="m2-lincs-anim" class="slide-canvas" width="650" height="265"></canvas>
             </div>
-            <div class="card-further slide-box">
-              <h3>Original Idea: <code>SHAKE</code> &amp; Troubleshooting</h3>
+            <div class="card-main slide-box">
+              <h3>Why Freezing H-Bonds Doubles Speed</h3>
               <ul>
-                <li><strong><code>SHAKE</code>:</strong> Iteratively adjusts one bond at a time until tolerances converge (slower to parallelize than LINCS).</li>
-                <li><strong>Troubleshooting Rule:</strong> <em>"LINCS warnings"</em> almost always mean bad starting geometry or too big a &Delta;<i>t</i>—not a LINCS bug!</li>
+                <li><strong><code>LINCS</code> (Default):</strong> Non-iterative matrix projection fixes fast C–H/N–H bonds across CPUs/GPUs, unlocking <code>&Delta;t = 2 fs</code>.</li>
+                <li><strong><code>SETTLE</code>:</strong> Exact analytical rigid solver for 3-atom water (~85% of system!).</li>
+                <li><strong>LINCS Warning Rule:</strong> Signals bad clashes or huge &Delta;t—never a LINCS bug. (<em style="color:var(--further-purple-text);">SHAKE = iterative ancestor</em>)</li>
               </ul>
             </div>
           </div>
         </section>
 
-        <!-- Slide 7: Embedded Interactive Lab 4 -->
-        <section>
-          <div class="slide-header">
-            <h2 style="margin:0; font-size:1.35em;">Interactive 3D Lab 4 · PBC, Steepest Descent &amp; &Delta;t Explosion</h2>
-            <span class="badge badge-main">Live Challenge · Three.js + GROMACS 1L2Y</span>
-          </div>
-          <iframe class="embed-lab" src="../index.html?embed=lab4" title="Interactive Lab 4"></iframe>
-        </section>
+        <!-- Slide 7: Full-Viewport Lab 4 -->
+        <section class="lab-slide" data-background-iframe="../index.html?embed=lab4" data-background-interactive></section>
 
         <!-- Slide 8: Thermostats -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">6. Controlling Temperature: Thermostats (NVT)</h2>
-            <span class="badge badge-main">Main Content · ~12 min</span>
+            <h2 style="margin:0; font-size:1.38em;">6. Controlling Temperature: Thermostats (NVT)</h2>
+            <span class="badge badge-main">Main Content · Real 1L2Y Temperature Trace</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>Default: <code>V-rescale</code> (Canonical Spread)</h3>
-              <ul>
-                <li><strong>What Temperature Means:</strong> Average atomic kinetic energy (&frac32; <i>N k</i><sub>B</sub><i>T</i>).</li>
-                <li><strong><code>V-rescale</code>:</strong> Gently scales velocities toward target <code>ref_t</code> <em>plus</em> adds a stochastic random correction.</li>
-                <li><strong>Why default:</strong> Preserves exact Boltzmann kinetic-energy fluctuations—safe for both equilibration and production!</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Real GROMACS 1L2Y: V-rescale (SD 2.97 K) vs. Berendsen (SD 2.7 K)</div>
+              <canvas id="m2-thermo-fig" class="slide-canvas" width="650" height="265"></canvas>
             </div>
-            <div class="card-further slide-box">
-              <h3>Alternatives: When to Switch (or Avoid!)</h3>
+            <div class="card-main slide-box">
+              <h3>Why <code>V-rescale</code> Is the Default</h3>
               <ul>
-                <li><strong><code>Berendsen</code>:</strong> Smooth deterministic scaling—<em>warming up ONLY!</em> Suppresses fluctuations (GROMACS 2025.4 warns/blocks without <code>-maxwarn</code>).</li>
-                <li><strong><code>Nosé–Hoover</code>:</strong> Deterministic virtual heat bath—accurate, but temperature can oscillate.</li>
-                <li><strong><code>Langevin</code> (<code>sd</code>):</strong> Friction + random kicks—for implicit solvent &amp; coarse-grained models.</li>
+                <li><strong><code>V-rescale</code>:</strong> Velocity scaling + stochastic term &rarr; exact canonical Boltzmann distribution!</li>
+                <li><strong><code>Berendsen</code>:</strong> Warm-up only—suppresses fluctuations (GROMACS 2025.4 warns/refuses without <code>-maxwarn</code>).</li>
+                <li><strong style="color:var(--further-purple-text);">Nosé–Hoover / Langevin:</strong> Virtual heat bath (oscillates) vs. Brownian drag (implicit solvent).</li>
               </ul>
             </div>
           </div>
@@ -211,22 +186,20 @@
         <!-- Slide 9: Barostats -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">7. Controlling Pressure: Barostats (NPT)</h2>
-            <span class="badge badge-main">Main Content · ~10 min</span>
+            <h2 style="margin:0; font-size:1.38em;">7. Controlling Pressure: Barostats (NPT)</h2>
+            <span class="badge badge-main">Main Content · Real Pressure &amp; Box Motion</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>Modern Default: <code>C-rescale</code></h3>
-              <ul>
-                <li>Scales simulation box volume smoothly toward <code>ref_p = 1 bar</code> plus a calibrated random fluctuation term.</li>
-                <li>Gives <strong>exact NPT compressibility fluctuations</strong> without blowing up on poorly equilibrated systems!</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Real 1L2Y NPT Pressure + Isotropic C-rescale vs. Shear Parrinello–Rahman</div>
+              <canvas id="m2-baro-fig" class="slide-canvas" width="650" height="265"></canvas>
             </div>
-            <div class="card-further slide-box">
-              <h3><code>Berendsen</code> vs. <code>Parrinello–Rahman</code></h3>
+            <div class="card-main slide-box">
+              <h3>Modern Default vs. Classic Production</h3>
               <ul>
-                <li><strong><code>Berendsen</code>:</strong> Equilibration only (wrong volume fluctuation variance).</li>
-                <li><strong><code>Parrinello–Rahman</code>:</strong> Lets box size <em>and shape</em> fluctuate dynamically—gold standard for membranes/crystals, <strong>unstable if enabled before equilibration!</strong></li>
+                <li><strong><code>C-rescale</code> (Default):</strong> Smooth isotropic scaling + stochastic fluctuation term &rarr; safe AND thermodynamically exact.</li>
+                <li><strong><code>Berendsen</code>:</strong> Equilibration only (wrong volume fluctuations).</li>
+                <li><strong><code>Parrinello–Rahman</code>:</strong> Lets box size &amp; shape flex—great after equilibration, crashes if started too early!</li>
               </ul>
             </div>
           </div>
@@ -235,23 +208,20 @@
         <!-- Slide 10: Analysis Maths I -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">8. Trajectory Analysis Maths: RMSD, RMSF &amp; Clustering</h2>
-            <span class="badge badge-main">Main Content · ~12 min</span>
+            <h2 style="margin:0; font-size:1.38em;">8. Analysis Maths I: RMSD, RMSF &amp; Clustering</h2>
+            <span class="badge badge-main">Main Content · Real 1L2Y Trajectories</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3><code>RMSD(t)</code> vs. <code>RMSF</code><sub>i</sub></h3>
-              <ul>
-                <li><strong>Pre-step (<code>Kabsch</code> alignment):</strong> Superimpose backbone frames first, or global tumbling fakes unfolding!</li>
-                <li><strong><code>RMSD(t)</code>:</strong> Root-mean-square deviation across all atoms vs. time &rarr; <em>"Did the complex drift or stabilize?"</em></li>
-                <li><strong><code>RMSF</code><sub>i</sub>:</strong> Standard deviation per residue over time &rarr; <em>"Which loops flex while the core stays rigid?"</em></li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Real 1L2Y Backbone RMSD (0.104 nm) &amp; Per-Residue RMSF Bars</div>
+              <canvas id="m2-rmsd-fig" class="slide-canvas" width="650" height="255"></canvas>
             </div>
             <div class="card-main slide-box">
-              <h3><code>Clustering</code> (Finding Real States)</h3>
+              <h3>Global Drift vs. Local Flexibility</h3>
               <ul>
-                <li>Why an "average structure" fails: averaging two distinct conformations lands in an unphysical midpoint!</li>
-                <li><strong>Clustering:</strong> Groups frames within a pairwise RMSD cutoff (e.g., <code>gmx cluster</code>) to extract the most populated real conformations.</li>
+                <li><strong><code>Kabsch</code> Pre-step:</strong> Superimpose frames first, or rigid tumbling mimics unfolding!</li>
+                <li><strong><code>RMSD(t)</code>:</strong> Overall structural drift vs. time; <strong><code>RMSF</code><sub>i</sub>:</strong> Per-residue flexibility around mean.</li>
+                <li><strong><code>Clustering</code>:</strong> Finds actual populated conformational states instead of an unphysical midpoint average.</li>
               </ul>
             </div>
           </div>
@@ -260,74 +230,74 @@
         <!-- Slide 11: Analysis Maths II -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">8. Analysis Maths II: PCA &amp; Block Averaging</h2>
-            <span class="badge badge-main">Main Content · ~12 min</span>
+            <h2 style="margin:0; font-size:1.38em;">8. Analysis Maths II: PCA &amp; Block Averaging</h2>
+            <span class="badge badge-main">Main Content · Real Covariance &amp; Error Plateau</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3><code>PCA</code> (Essential Dynamics)</h3>
-              <ul>
-                <li>Computes the 3<i>N</i>&times;3<i>N</i> positional covariance matrix across aligned frames, then extracts eigenvectors (<code>gmx covar / anaeig</code>).</li>
-                <li>Top modes (<code>PC1</code>, <code>PC2</code>) capture large collective hinge/loop motions, separating biology from fast thermal noise.</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Real 1L2Y PCA (PC1 vs PC2) &amp; Block Averaging Convergence Curve</div>
+              <canvas id="m2-pca-block-fig" class="slide-canvas" width="650" height="255"></canvas>
             </div>
             <div class="card-main slide-box">
-              <h3><code>Block Averaging</code> (Is My Run Long Enough?)</h3>
+              <h3>Collective Motions &amp; True Error Bars</h3>
               <ul>
-                <li>Adjacent MD frames are strongly <strong>autocorrelated</strong>—naive <code>&sigma;/&radic;N</code> dramatically underestimates error bars!</li>
-                <li>Divide trajectory into blocks of length <i>B</i> and track standard error of block means as <i>B</i> grows:</li>
-                <li><strong>Plateau = converged true error</strong>; still rising = simulation is too short!</li>
+                <li><strong><code>PCA</code>:</strong> Eigenvectors of the 3<i>N</i>&times;3<i>N</i> positional covariance matrix separate big hinge motions from noise.</li>
+                <li><strong><code>Block Averaging</code>:</strong> Adjacent frames are correlated—naive <code>&sigma;/&radic;N</code> underestimates error!</li>
+                <li>Increase block size <i>B</i> until standard error plateaus = converged run (still rising = run longer).</li>
               </ul>
             </div>
           </div>
         </section>
 
-        <!-- Slide 12: Further Reading - MSM / TICA & Enhanced Sampling -->
+        <!-- Slide 12: Further Reading - TICA & MSM -->
         <section>
-          <div class="slide-header">
-            <h2 style="margin:0; font-size:1.4em;">Further Reading · Kinetic Models (TICA/MSM) &amp; Enhanced Sampling</h2>
-            <span class="badge badge-further">Further Reading · Self-Paced + 5m Preview</span>
+          <div class="slide-header further">
+            <h2 style="margin:0; font-size:1.38em;">Further Reading · Kinetic Models: TICA &amp; MSM</h2>
+            <span class="badge badge-further">Further Reading · Purple Track</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-further slide-box">
-              <h3><code>TICA</code> &amp; <code>MSM</code> (Kinetics Over Variance)</h3>
-              <ul>
-                <li><strong>Why PCA misses rare events:</strong> PCA maximizes spatial amplitude (floppy tails dominate). <strong><code>TICA</code></strong> maximizes time-lagged correlation to find the <em>slowest</em> transitions.</li>
-                <li><strong><code>MSM</code> (Markov State Models):</strong> Learns microstate transition probabilities <i>T</i><sub>ij</sub>(&tau;) across many runs to recover millisecond binding/folding rates.</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">PCA (Spatial Variance) vs. TICA (Slow Modes) &amp; MSM Transition Network</div>
+              <canvas id="m2-tica-msm-fig" class="slide-canvas" width="650" height="265"></canvas>
             </div>
             <div class="card-further slide-box">
-              <h3>5 Enhanced Sampling Methods (Escaping Wells)</h3>
+              <h3>Capturing Slow Transitions &amp; Kinetics</h3>
               <ul>
-                <li><strong>Umbrella + WHAM:</strong> Biased windows along a path, unbiased into free energy (&Delta;<i>G</i>).</li>
-                <li><strong>Metadynamics:</strong> Drops repulsive Gaussian "sand hills" to push out of trapped basins.</li>
-                <li><strong>REMD:</strong> Swaps temperatures across parallel replicas to cross barriers.</li>
-                <li><strong>Steered MD:</strong> Pulls with a virtual force (fast, non-equilibrium).</li>
-                <li><strong>FEP / TI:</strong> Alchemically morphs ligands/mutations for binding &Delta;&Delta;<i>G</i>.</li>
+                <li><strong><code>TICA</code>:</strong> Maximizes time-lagged autocorrelation instead of raw amplitude—so fast floppy tails don't hide slow binding events.</li>
+                <li><strong><code>MSM</code> (Markov State Models):</strong> Estimates microstate transition matrix <i>T</i><sub>ij</sub>(&tau;) to recover millisecond kinetics and rates.</li>
               </ul>
             </div>
           </div>
         </section>
 
-        <!-- Slide 13: Embedded Interactive Lab 5 -->
+        <!-- Slide 13: Further Reading - Enhanced Sampling -->
         <section>
-          <div class="slide-header">
-            <h2 style="margin:0; font-size:1.35em;">Interactive 3D Lab 5 · Ensembles, Analysis &amp; Metadynamics</h2>
-            <span class="badge badge-main">Live Challenge · Real GROMACS 1L2Y &amp; 3PTB</span>
+          <div class="slide-header further">
+            <h2 style="margin:0; font-size:1.38em;">Further Reading · Enhanced Sampling (Escaping Wells)</h2>
+            <span class="badge badge-further">Further Reading · 5 Visual Methods</span>
           </div>
-          <iframe class="embed-lab" src="../index.html?embed=lab5" title="Interactive Lab 5"></iframe>
+          <div class="visual-card" style="margin-bottom:0.65rem;">
+            <div class="visual-title">Five Ways to Cross High Free-Energy Barriers That Trap Standard MD</div>
+            <canvas id="m2-enhanced-fig" class="slide-canvas" width="1120" height="320"></canvas>
+          </div>
+          <div class="takeaway-bar further">
+            <strong>Quick Selection:</strong> <strong>Umbrella+WHAM</strong> for exact path &Delta;G profiles · <strong>Metadynamics</strong> to explore rare escapes · <strong>REMD</strong> for folding barriers · <strong>Steered MD</strong> for fast non-equilibrium pulling · <strong>FEP/TI</strong> for ligand/mutation &Delta;&Delta;G.
+          </div>
         </section>
 
-        <!-- Slide 14: Module 2 Master Decision Cheat-Sheet -->
+        <!-- Slide 14: Full-Viewport Lab 5 -->
+        <section class="lab-slide" data-background-iframe="../index.html?embed=lab5" data-background-interactive></section>
+
+        <!-- Slide 15: Cheat-Sheet -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.4em;">Module 2 Wrap-Up · GROMACS Parameter Cheat-Sheet</h2>
+            <h2 style="margin:0; font-size:1.38em;">Module 2 Wrap-Up · GROMACS Parameter Decision Matrix</h2>
             <span class="badge badge-main">Main Content · Default vs. Switch</span>
           </div>
-          <div class="card-main slide-box" style="font-size:0.66em;">
+          <div class="card-main slide-box" style="font-size:0.64em;">
             <table style="width:100%; border-collapse:collapse;">
               <thead>
-                <tr style="border-bottom:1px solid var(--border-subtle); color:#5eead4;">
+                <tr style="border-bottom:2px solid var(--main-teal); color:var(--bioex-navy);">
                   <th style="text-align:left; padding:0.35rem;">Pipeline Stage</th>
                   <th style="text-align:left; padding:0.35rem;">GROMACS Default</th>
                   <th style="text-align:left; padding:0.35rem;">When to Switch / Key Warning</th>
@@ -337,22 +307,22 @@
                 <tr style="border-bottom:1px solid var(--border-subtle);">
                   <td style="padding:0.35rem;"><strong>Space &amp; Forces</strong></td>
                   <td style="padding:0.35rem;"><code>PBC + Verlet + PME</code></td>
-                  <td style="padding:0.35rem;">Fix broken movies with <code>trjconv -pbc mol -center</code>; never cut off charges</td>
+                  <td style="padding:0.35rem;">Fix broken movies with <code>trjconv -pbc mol -center</code>; never truncate charges</td>
                 </tr>
                 <tr style="border-bottom:1px solid var(--border-subtle);">
                   <td style="padding:0.35rem;"><strong>Minimization</strong></td>
                   <td style="padding:0.35rem;"><code>steep</code> (Steepest Descent)</td>
-                  <td style="padding:0.35rem;">Switch to <code>CG / L-BFGS</code> only after clashes are cleared</td>
+                  <td style="padding:0.35rem;">Switch to <code>CG / L-BFGS</code> only after steric clashes are cleared</td>
                 </tr>
                 <tr style="border-bottom:1px solid var(--border-subtle);">
                   <td style="padding:0.35rem;"><strong>Integrator &amp; &Delta;t</strong></td>
                   <td style="padding:0.35rem;"><code>md</code> (Leap-frog), <code>2 fs</code></td>
-                  <td style="padding:0.35rem;">Drop to <code>1 fs</code> if gentle stabilization needed; &ge;4 fs explodes</td>
+                  <td style="padding:0.35rem;">Drop to <code>1 fs</code> for delicate prep; &ge;4 fs explodes</td>
                 </tr>
                 <tr style="border-bottom:1px solid var(--border-subtle);">
                   <td style="padding:0.35rem;"><strong>Constraints</strong></td>
                   <td style="padding:0.35rem;"><code>LINCS</code> + <code>SETTLE</code></td>
-                  <td style="padding:0.35rem;">LINCS warnings signal clashes or bad &Delta;t, not a LINCS bug</td>
+                  <td style="padding:0.35rem;">LINCS warnings signal clashes or oversized &Delta;t, not a LINCS bug</td>
                 </tr>
                 <tr style="border-bottom:1px solid var(--border-subtle);">
                   <td style="padding:0.35rem;"><strong>Thermostat</strong></td>
@@ -367,10 +337,13 @@
                 <tr>
                   <td style="padding:0.35rem;"><strong>Analysis</strong></td>
                   <td style="padding:0.35rem;"><code>RMSD/RMSF/PCA/Block</code></td>
-                  <td style="padding:0.35rem;">Always align first; use <strong>Block Averaging</strong> before trusting error bars</td>
+                  <td style="padding:0.35rem;">Align backbone first; trust <strong>Block Averaging</strong> plateaus for error bars</td>
                 </tr>
               </tbody>
             </table>
+          </div>
+          <div class="takeaway-bar">
+            <strong>End-to-End Check:</strong> Trypsin+BEN (<code>3PTB</code>, <code>0.071 nm</code>) &amp; Trp-cage (<code>1L2Y</code>, <code>0.104 nm</code>) trajectories ready in <code>cases/</code> and Lab 5!
           </div>
         </section>
       </div>
@@ -380,14 +353,35 @@
       import Reveal from '../vendor/reveal/reveal.mjs';
       import RevealNotes from '../vendor/reveal/plugin/notes.mjs';
       import RevealZoom from '../vendor/reveal/plugin/zoom.mjs';
+      import { initThemeToggle, getTheme } from '../src/theme.js';
+      import { startSlideGraphics } from '../src/slides_graphics.js';
+
+      initThemeToggle();
+      startSlideGraphics('m2');
 
       Reveal.initialize({
         hash: true,
         slideNumber: 'c/t',
         width: 1280,
         height: 720,
-        margin: 0.06,
+        margin: 0.05,
         plugins: [RevealNotes, RevealZoom],
+      });
+
+      Reveal.on('slidechanged', () => {
+        const theme = getTheme();
+        document.querySelectorAll('.slide-background-content iframe').forEach((f) => {
+          try {
+            f.contentWindow?.postMessage({ type: 'bioex-theme', theme }, '*');
+          } catch {}
+        });
+      });
+
+      window.addEventListener('message', (ev) => {
+        if (ev.data && ev.data.type === 'bioex-slide-nav') {
+          if (ev.data.dir === 'next') Reveal.next();
+          else if (ev.data.dir === 'prev') Reveal.prev();
+        }
       });
     </script>
   </body>

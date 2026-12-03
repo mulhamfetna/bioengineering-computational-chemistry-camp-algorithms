@@ -1,27 +1,68 @@
 :root {
-  /* Bioinformatics Explorer Palette (from Training Schedule PDF) */
-  --bg-dark: #0b1320;
-  --bg-surface: #121c2e;
-  --bg-card: #18253c;
-  --text-primary: #eef4fb;
-  --text-muted: #9eb0c7;
+  /* Official Bioinformatics Explorer Palette (Sampled from Training Schedule & MD Guide PDFs) */
+  --bioex-navy: #183858;
+  --bioex-blue: #184878;
+  --bioex-teal: #288888;
+  --bioex-purple: #684898;
 
-  /* Color-coding convention: Main Content vs Further Reading */
-  --main-teal: #14968f;
-  --main-teal-soft: rgba(20, 150, 143, 0.16);
-  --main-navy: #1d4e89;
+  /* Light Mode (Default — Editorial BioEx Aesthetic, WCAG AA+ compliant) */
+  --bg-dark: #f5f7fb;
+  --bg-surface: #ffffff;
+  --bg-card: #edf2f8;
+  --bg-canvas: #f3f6fa;
+  --text-primary: #18283c;
+  --text-muted: #455260;
 
-  --further-purple: #8b5cf6;
-  --further-purple-soft: rgba(139, 92, 246, 0.16);
+  --main-teal: #1f6f6f;
+  --main-teal-border: #288888;
+  --main-teal-text: #165c5c;
+  --main-teal-soft: #e3f2f2;
+  --main-navy: #184878;
 
-  --warn-amber: #f59e0b;
-  --danger-rose: #f43f5e;
-  --ok-emerald: #10b981;
+  --further-purple: #684898;
+  --further-purple-text: #4c3178;
+  --further-purple-soft: #ece6f6;
 
-  --border-subtle: rgba(158, 176, 199, 0.18);
+  --warn-amber: #b45309;
+  --danger-rose: #be123c;
+  --ok-emerald: #047857;
+
+  --border-subtle: #cdd8e6;
+  --shadow-card: 0 6px 20px rgba(24, 56, 88, 0.06);
   --radius: 12px;
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html[data-theme="dark"] {
+  --bioex-navy: #e2ecf7;
+  --bioex-blue: #60a5fa;
+  --bioex-teal: #38b2ac;
+  --bioex-purple: #a78bfa;
+
+  --bg-dark: #0c1422;
+  --bg-surface: #131e30;
+  --bg-card: #1a2840;
+  --bg-canvas: #080e19;
+  --text-primary: #eef4fb;
+  --text-muted: #b0c1d6;
+
+  --main-teal: #38b2ac;
+  --main-teal-border: #38b2ac;
+  --main-teal-text: #7be3de;
+  --main-teal-soft: rgba(40, 136, 136, 0.22);
+  --main-navy: #60a5fa;
+
+  --further-purple: #7854b3;
+  --further-purple-text: #d6c5fb;
+  --further-purple-soft: rgba(104, 72, 152, 0.26);
+
+  --warn-amber: #fbbf24;
+  --danger-rose: #fb7185;
+  --ok-emerald: #34d399;
+
+  --border-subtle: rgba(192, 208, 224, 0.2);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -33,7 +74,26 @@ body {
   font-family: var(--font-sans);
   background: var(--bg-dark);
   color: var(--text-primary);
-  line-height: 1.55;
+  line-height: 1.5;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 0% 18%, rgba(104, 72, 152, 0.08), transparent 36%),
+    radial-gradient(circle at 8% 72%, rgba(40, 136, 136, 0.08), transparent 40%),
+    radial-gradient(circle at 95% 12%, rgba(24, 72, 120, 0.06), transparent 32%);
+}
+
+html[data-theme="dark"] body::before {
+  background:
+    radial-gradient(circle at 0% 18%, rgba(104, 72, 152, 0.16), transparent 38%),
+    radial-gradient(circle at 8% 72%, rgba(40, 136, 136, 0.14), transparent 42%);
 }
 
 .badge {
@@ -50,24 +110,48 @@ body {
 
 .badge-main {
   background: var(--main-teal-soft);
-  color: #5eead4;
-  border: 1px solid rgba(94, 234, 212, 0.35);
+  color: var(--main-teal-text);
+  border: 1px solid rgba(40, 136, 136, 0.38);
 }
 
 .badge-further {
   background: var(--further-purple-soft);
-  color: #c4b5fd;
-  border: 1px solid rgba(196, 181, 253, 0.35);
+  color: var(--further-purple-text);
+  border: 1px solid rgba(104, 72, 152, 0.42);
 }
 
 .card-main {
-  background: linear-gradient(180deg, rgba(20, 150, 143, 0.10), rgba(24, 37, 60, 0.92));
-  border: 1px solid rgba(20, 150, 143, 0.45);
+  background: linear-gradient(180deg, var(--main-teal-soft), var(--bg-surface) 45%);
+  border: 1px solid rgba(40, 136, 136, 0.42);
+  border-top: 3px solid var(--main-teal-border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
 }
 
 .card-further {
-  background: linear-gradient(180deg, rgba(139, 92, 246, 0.12), rgba(24, 37, 60, 0.92));
-  border: 1px solid rgba(139, 92, 246, 0.45);
+  background: linear-gradient(180deg, var(--further-purple-soft), var(--bg-surface) 45%);
+  border: 1px solid rgba(104, 72, 152, 0.42);
+  border-top: 3px solid var(--further-purple);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  padding: 0.38rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--main-teal-border);
 }

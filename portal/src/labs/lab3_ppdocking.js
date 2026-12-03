@@ -1,3 +1,5 @@
+import { getThemePalette } from '../theme.js';
+
 const SCENARIOS = [
   {
     prompt:
@@ -208,7 +210,7 @@ export function mountLab3(container) {
           </div>
 
           <div id="ctrl-fft" class="control-group">
-            <label>Rotate Partner B (θ) <span id="angle-val" style="color:#5eead4;">120°</span></label>
+            <label>Rotate Partner B (θ) <span id="angle-val" style="color:var(--main-teal-text);">120°</span></label>
             <input type="range" id="angle-slider" min="0" max="350" step="5" value="120" />
             <p style="font-size:0.74rem; color:var(--text-muted); margin:0.35rem 0 0;">
               Drag θ toward <code>0°</code> to watch 2D FFT score all 1,024 translations at once and snap onto the complementary lock!
@@ -239,12 +241,12 @@ export function mountLab3(container) {
         </div>
       </aside>
 
-      <section>
-        <div id="lab3-viewport" class="viewport-3d" style="height:360px;">
+      <section class="stage-col">
+        <div id="lab3-viewport" class="viewport-3d" style="height:355px;">
           <div style="padding:1.4rem; color:var(--text-muted);">Loading 1BRS Barnase–Barstar complex...</div>
         </div>
 
-        <div class="metric-grid" style="margin-top:0.75rem;">
+        <div class="metric-grid">
           <div class="metric-box">
             <div class="metric-label">Cluster Size</div>
             <div class="metric-value" id="m3-size">—</div>
@@ -259,14 +261,14 @@ export function mountLab3(container) {
           </div>
           <div class="metric-box">
             <div class="metric-label">FFT Peak Corr</div>
-            <div class="metric-value" id="m3-fft" style="color:#5eead4;">—</div>
+            <div class="metric-value" id="m3-fft" style="color:var(--main-teal-text);">—</div>
           </div>
         </div>
 
-        <div class="panel" style="margin-top:0.85rem;">
-          <strong id="viz3-title" style="font-size:0.9rem; display:block; margin-bottom:0.45rem;">Live 2D FFT Cross-Correlation (Protein A + Rotated Protein B → All Translations)</strong>
-          <canvas id="viz3-canvas" width="760" height="230" style="width:100%; height:230px; border-radius:8px; border:1px solid var(--border-subtle); display:block;"></canvas>
-          <div id="lab3-explain" style="margin-top:0.65rem; font-size:0.82rem; color:var(--text-muted);"></div>
+        <div class="panel">
+          <strong id="viz3-title" style="font-size:0.88rem; color:var(--bioex-navy); display:block; margin-bottom:0.4rem;">Live 2D FFT Cross-Correlation (Protein A + Rotated Protein B → All Translations)</strong>
+          <canvas id="viz3-canvas" class="plot-canvas-wide" width="760" height="220"></canvas>
+          <div id="lab3-explain" style="margin-top:0.55rem; font-size:0.82rem; color:var(--text-muted);"></div>
         </div>
       </section>
     </div>
@@ -290,32 +292,32 @@ export function mountLab3(container) {
       mA.setStyle({ resi: data.meta.barnase_hotspots }, { stick: { color: '#38bdf8', radius: 0.25 } });
       mB.setStyle({ resi: data.meta.barstar_hotspots }, { stick: { color: '#fb7185', radius: 0.25 } });
       sizeEl.textContent = '24 poses';
-      sizeEl.style.color = '#10b981';
+      sizeEl.style.color = 'var(--ok-emerald)';
       enEl.textContent = '-985 (center)';
       irmsdEl.textContent = '1.4 Å';
-      irmsdEl.style.color = '#10b981';
+      irmsdEl.style.color = 'var(--ok-emerald)';
       explainEl.innerHTML =
         '<strong>ClusPro Cluster #0 (Top Pick):</strong> 24 independent poses within 9 Å landed on the true electrostatic hotspot (Barnase Lys27/Arg59/Arg83/Arg87/His102 ↔ Barstar Asp35/Asp39/Glu76).';
     } else if (poseMode === 'spike') {
       const mB = viewer.addModel(data.barstar_spike_pdb, 'pdb');
       mB.setStyle({}, { cartoon: { color: '#f43f5e' } });
       sizeEl.textContent = '1 pose';
-      sizeEl.style.color = '#f43f5e';
+      sizeEl.style.color = 'var(--danger-rose)';
       enEl.textContent = '-1195 (spike!)';
       irmsdEl.textContent = '22.4 Å';
-      irmsdEl.style.color = '#f43f5e';
+      irmsdEl.style.color = 'var(--danger-rose)';
       explainEl.innerHTML =
-        '<strong style="color:#fda4af;">Isolated Energy Artifact:</strong> This lone pose had the single lowest energy (-1195), yet its cluster size is 1! ClusPro rejects it because a genuine biological funnel attracts a large consensus cluster.';
+        '<strong style="color:var(--danger-rose);">Isolated Energy Artifact:</strong> This lone pose had the single lowest energy (-1195), yet its cluster size is 1! ClusPro rejects it because a genuine biological funnel attracts a large consensus cluster.';
     } else if (poseMode === 'haddock_good') {
       const mB = viewer.addModel(data.barstar_native_pdb, 'pdb');
       mB.setStyle({}, { cartoon: { color: '#34d399' } });
       mA.setStyle({ resi: data.meta.barnase_hotspots }, { stick: { color: '#38bdf8', radius: 0.3 } });
       mB.setStyle({ resi: data.meta.barstar_hotspots }, { stick: { color: '#f43f5e', radius: 0.3 } });
       sizeEl.textContent = 'AIR-guided';
-      sizeEl.style.color = '#10b981';
+      sizeEl.style.color = 'var(--ok-emerald)';
       enEl.textContent = 'it0→it1→H2O';
       irmsdEl.textContent = '< 1.0 Å';
-      irmsdEl.style.color = '#10b981';
+      irmsdEl.style.color = 'var(--ok-emerald)';
       explainEl.innerHTML =
         '<strong>HADDOCK with Valid AIRs:</strong> Experimental hotspots (blue &amp; red sticks) constrain <code>it0</code> rigid search, then semi-flexible <code>it1</code> &amp; water refinement lock side chains tightly.';
     } else {
@@ -323,12 +325,12 @@ export function mountLab3(container) {
       mB.setStyle({}, { cartoon: { color: '#a855f7' } });
       mA.setStyle({ resi: [10, 12, 14] }, { stick: { color: '#f43f5e', radius: 0.32 } });
       sizeEl.textContent = 'Wrong AIR';
-      sizeEl.style.color = '#f43f5e';
+      sizeEl.style.color = 'var(--danger-rose)';
       enEl.textContent = 'Penalized!';
       irmsdEl.textContent = '> 20 Å';
-      irmsdEl.style.color = '#f43f5e';
+      irmsdEl.style.color = 'var(--danger-rose)';
       explainEl.innerHTML =
-        '<strong style="color:#fda4af;">HADDOCK Garbage-In Trap:</strong> Feeding erroneous residues (10, 12, 14 in red) penalizes the real binding site and drags Barstar onto the wrong side of Barnase.';
+        '<strong style="color:var(--danger-rose);">HADDOCK Garbage-In Trap:</strong> Feeding erroneous residues (10, 12, 14 in red) penalizes the real binding site and drags Barstar onto the wrong side of Barnase.';
     }
 
     viewer.zoomTo();
@@ -336,6 +338,7 @@ export function mountLab3(container) {
   }
 
   function drawGridPanel(ctx, grid, x0, y0, size, title, isCorr = false) {
+    const pal = getThemePalette();
     const cell = size / N;
     let minV = Infinity, maxV = -Infinity;
     if (isCorr) {
@@ -348,29 +351,37 @@ export function mountLab3(container) {
       for (let x = 0; x < N; x++) {
         const v = grid[y * N + x];
         if (!isCorr) {
-          ctx.fillStyle = v < 0 ? '#1e3a5f' : v > 0 ? '#14b8a6' : '#0b1320';
+          ctx.fillStyle = v < 0 ? '#184878' : v > 0 ? '#288888' : pal.bgCanvas;
         } else {
           const t = Math.max(0, Math.min(1, (v - minV) / Math.max(1e-6, maxV - minV)));
-          const r = Math.round(11 + 235 * Math.pow(t, 2.2));
-          const g = Math.round(19 + 185 * Math.pow(t, 1.3));
-          const b = Math.round(32 + 120 * t);
-          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          if (pal.dark) {
+            const r = Math.round(11 + 235 * Math.pow(t, 2.2));
+            const g = Math.round(19 + 185 * Math.pow(t, 1.3));
+            const b = Math.round(32 + 120 * t);
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+          } else {
+            const r = Math.round(240 - 136 * Math.pow(t, 1.2));
+            const g = Math.round(245 - 170 * Math.pow(t, 1.4));
+            const b = Math.round(250 - 95 * t);
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+          }
         }
         ctx.fillRect(x0 + x * cell, y0 + y * cell, Math.ceil(cell), Math.ceil(cell));
       }
     }
-    ctx.strokeStyle = 'rgba(158,176,199,0.28)';
+    ctx.strokeStyle = pal.axis;
     ctx.strokeRect(x0, y0, size, size);
-    ctx.fillStyle = '#eef4fb';
+    ctx.fillStyle = pal.text;
     ctx.font = 'bold 12px sans-serif';
     ctx.fillText(title, x0 + 4, y0 - 7);
   }
 
   function drawVizCanvas() {
+    const pal = getThemePalette();
     const canvas = container.querySelector('#viz3-canvas');
     const ctx = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
-    ctx.fillStyle = '#060b13';
+    ctx.fillStyle = pal.bgCanvas;
     ctx.fillRect(0, 0, w, h);
 
     const gridB = buildShapeB(N, angleDeg);
@@ -402,31 +413,30 @@ export function mountLab3(container) {
     container.querySelector('#m3-fft').textContent = peak.toFixed(1);
 
     if (plotTab === 'fft') {
-      const boxSize = 186;
-      const topY = 28;
-      drawGridPanel(ctx, gridA, 28, topY, boxSize, 'Protein A (Teal=Rim, Blue=Core)');
+      const boxSize = 180;
+      const topY = 26;
+      drawGridPanel(ctx, gridA, 28, topY, boxSize, 'Protein A (Teal=Rim, Navy=Core)');
       drawGridPanel(ctx, gridB, 284, topY, boxSize, `Partner B (θ = ${angleDeg}°)`);
       drawGridPanel(ctx, shifted, 540, topY, boxSize, `FFT Translation Map (Peak: ${peak.toFixed(0)})`, true);
-      ctx.fillStyle = '#9eb0c7';
+      ctx.fillStyle = pal.muted;
       ctx.font = 'bold 20px sans-serif';
-      ctx.fillText('★', 240, 128);
-      ctx.fillText('→', 500, 128);
+      ctx.fillText('★', 240, 124);
+      ctx.fillText('→', 500, 124);
     } else if (data) {
-      // Scatter plot: i-RMSD (x) vs Energy (y)
-      const padL = 65, padR = 30, padT = 26, padB = 34;
+      const padL = 65, padR = 26, padT = 32, padB = 30;
       const pw = w - padL - padR, ph = h - padT - padB;
-      ctx.strokeStyle = 'rgba(158,176,199,0.35)';
+      ctx.strokeStyle = pal.axis;
       ctx.strokeRect(padL, padT, pw, ph);
 
-      ctx.fillStyle = '#9eb0c7';
+      ctx.fillStyle = pal.muted;
       ctx.font = '11px sans-serif';
-      ctx.fillText('Energy (lower = deeper)', 10, padT + 14);
-      ctx.fillText('Interface RMSD to Native (Å) →', padL + pw / 2 - 75, h - 10);
+      ctx.fillText('Energy', 12, padT + 14);
+      ctx.fillText('Interface RMSD to Native (Å) →', padL + pw / 2 - 75, h - 8);
 
       const xMap = (irmsd) => padL + (Math.min(25, irmsd) / 25) * pw;
       const yMap = (en) => padT + ((-850 - en) / 380) * ph;
 
-      const colors = ['#10b981', '#f59e0b', '#f43f5e'];
+      const colors = [pal.teal, pal.amber, pal.rose];
       data.scatter.forEach((pt) => {
         const cx = xMap(pt.irmsd);
         const cy = yMap(pt.energy);
@@ -438,19 +448,20 @@ export function mountLab3(container) {
         ctx.arc(cx, cy, isWinner ? 6.5 : 4.2, 0, Math.PI * 2);
         ctx.fill();
         if (isWinner) {
-          ctx.strokeStyle = '#ffffff';
+          ctx.strokeStyle = pal.text;
           ctx.lineWidth = 1.8;
           ctx.stroke();
         }
       });
 
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillStyle = '#10b981';
-      ctx.fillText('Cluster 0 (Size 24 · Broad Funnel)', xMap(1.6) + 12, yMap(-985) - 6);
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillText('Cluster 1 (Size 9)', xMap(14.5) - 25, yMap(-940) - 10);
-      ctx.fillStyle = '#f43f5e';
-      ctx.fillText('Cluster 2 (Size 1 · Spike -1195!)', xMap(22.4) - 185, yMap(-1195) + 4);
+      // Place legend cleanly in header strip ABOVE plot frame (zero point collision!)
+      ctx.font = 'bold 11.5px Inter, sans-serif';
+      ctx.fillStyle = pal.teal;
+      ctx.fillText('● Cluster 0 (Size 24 · Broad Funnel)', padL, 19);
+      ctx.fillStyle = pal.amber;
+      ctx.fillText('● Cluster 1 (Size 9)', padL + 260, 19);
+      ctx.fillStyle = pal.rose;
+      ctx.fillText('● Cluster 2 (Size 1 · Spike -1195)', padL + 425, 19);
     }
   }
 
@@ -465,7 +476,7 @@ export function mountLab3(container) {
     sc.options.forEach((opt) => {
       const btn = document.createElement('button');
       btn.className = 'btn btn-secondary';
-      btn.style.cssText = 'text-align:left; justify-content:flex-start; font-size:0.75rem; padding:0.4rem 0.6rem; white-space:normal;';
+      btn.style.cssText = 'text-align:left; justify-content:flex-start; font-size:0.72rem; padding:0.32rem 0.55rem; line-height:1.28; white-space:normal;';
       btn.textContent = opt.label;
       btn.addEventListener('click', () => {
         if (opt.ok) {
@@ -473,15 +484,15 @@ export function mountLab3(container) {
             answered[scenarioIdx] = true;
             score += 1;
           }
-          btn.style.borderColor = '#10b981';
-          btn.style.background = 'rgba(16,185,129,0.18)';
-          fbEl.style.color = '#34d399';
+          btn.style.borderColor = 'var(--ok-emerald)';
+          btn.style.background = 'rgba(16,185,129,0.16)';
+          fbEl.style.color = 'var(--ok-emerald)';
           fbEl.textContent = sc.explain;
           container.querySelector('#l3-quiz-score').textContent = `Score: ${score} / ${SCENARIOS.length}`;
         } else {
-          btn.style.borderColor = '#f43f5e';
-          btn.style.background = 'rgba(244,63,94,0.16)';
-          fbEl.style.color = '#fda4af';
+          btn.style.borderColor = 'var(--danger-rose)';
+          btn.style.background = 'rgba(244,63,94,0.14)';
+          fbEl.style.color = 'var(--danger-rose)';
           fbEl.textContent = 'Not quite—compare cluster consensus vs. single-pose artifacts vs. restraints.';
         }
       });
@@ -557,16 +568,26 @@ export function mountLab3(container) {
       data = json;
       const vp = container.querySelector('#lab3-viewport');
       vp.innerHTML = '';
-      viewer = window.$3Dmol.createViewer(vp, { backgroundColor: '#060b13' });
+      viewer = window.$3Dmol.createViewer(vp, { backgroundColor: getThemePalette().bg3d });
       render3D();
       drawVizCanvas();
     })
     .catch((err) => {
-      container.querySelector('#lab3-viewport').innerHTML = `<div style="padding:1.4rem; color:#fda4af;">Failed to load Case 3 data: ${err.message}</div>`;
+      container.querySelector('#lab3-viewport').innerHTML = `<div style="padding:1.4rem; color:var(--danger-rose);">Failed to load Case 3 data: ${err.message}</div>`;
     });
+
+  const onTheme = () => {
+    drawVizCanvas();
+    if (viewer) {
+      viewer.setBackgroundColor(getThemePalette().bg3d);
+      render3D();
+    }
+  };
+  window.addEventListener('bioex-theme-change', onTheme);
 
   return () => {
     destroyed = true;
+    window.removeEventListener('bioex-theme-change', onTheme);
     viewer = null;
   };
 }

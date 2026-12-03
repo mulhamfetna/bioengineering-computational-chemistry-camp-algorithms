@@ -11,74 +11,182 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   text-transform: none;
-  color: var(--text-primary);
+  color: var(--bioex-navy);
 }
 
-.reveal section {
+.reveal .slides > section {
   text-align: left;
+  height: 100%;
+  padding-top: 52px !important;
+  padding-bottom: 38px !important;
+}
+
+.reveal .slides > section.lab-slide {
+  padding: 0 !important;
+  pointer-events: none !important;
+}
+
+.reveal code {
+  background: var(--bg-card);
+  color: var(--main-teal-text);
+  padding: 0.08em 0.35em;
+  border-radius: 5px;
+  font-size: 0.9em;
 }
 
 .slide-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: 0.55rem;
-  margin-bottom: 1rem;
+  border-bottom: 2px solid var(--main-teal-border);
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.slide-header.further {
+  border-bottom-color: var(--further-purple);
+}
+
+.slide-visual-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.88fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.slide-visual-grid.equal {
+  grid-template-columns: 1fr 1fr;
+}
+
+.visual-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.85rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.visual-title {
+  font-size: 0.6em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.slide-box {
+  padding: 0.8rem 1rem;
+  font-size: 0.67em;
+}
+
+.slide-box h3 {
+  margin: 0 0 0.42rem;
+  font-size: 1.06em;
+  color: var(--bioex-navy);
+}
+
+.slide-box ul {
+  margin: 0.25rem 0 0 1.05rem;
+}
+
+.slide-box li {
+  margin-bottom: 0.36rem;
 }
 
 .slide-columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
-}
-
-.slide-box {
-  padding: 1rem 1.15rem;
-  font-size: 0.78em;
-}
-
-.slide-box h3 {
-  margin-top: 0;
-  font-size: 1.08em;
-}
-
-.slide-box ul {
-  margin: 0.45rem 0 0 1.1rem;
-}
-
-.slide-box li {
-  margin-bottom: 0.35rem;
+  gap: 1rem;
 }
 
 .takeaway-bar {
-  margin-top: 1rem;
-  padding: 0.7rem 1rem;
-  border-left: 4px solid var(--main-teal);
-  background: rgba(20, 150, 143, 0.12);
+  margin-top: 0.7rem;
+  padding: 0.5rem 0.9rem;
+  border-left: 4px solid var(--main-teal-border);
+  background: var(--main-teal-soft);
   border-radius: 6px;
-  font-size: 0.78em;
+  font-size: 0.66em;
+  color: var(--text-primary);
 }
 
 .takeaway-bar.further {
   border-left-color: var(--further-purple);
-  background: rgba(139, 92, 246, 0.14);
-}
-
-.embed-lab {
-  width: 100%;
-  height: 555px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  background: #060b13;
+  background: var(--further-purple-soft);
 }
 
 .legend-pill {
   position: fixed;
-  top: 14px;
-  right: 18px;
-  z-index: 40;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 45;
   display: flex;
+  justify-content: space-between;
+  align-items: center;
   gap: 0.5rem;
-  font-size: 0.74rem;
+  padding: 8px 18px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.legend-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+/* Reveal.js navigation & slide number visibility in BOTH Light and Dark mode */
+.reveal .controls {
+  color: var(--main-teal) !important;
+  bottom: 8px !important;
+  right: 10px !important;
+}
+
+.reveal .controls button {
+  color: var(--main-teal) !important;
+}
+
+.reveal .slide-number {
+  color: var(--text-primary) !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 6px !important;
+  padding: 2px 7px !important;
+  bottom: 10px !important;
+  right: 14px !important;
+  font-weight: 700 !important;
+}
+
+.reveal .progress {
+  height: 4px !important;
+  background: rgba(128, 128, 128, 0.2) !important;
+}
+
+.reveal .progress span {
+  background: var(--main-teal) !important;
+}
+
+.reveal .slide-background-content iframe {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+}
+
+.slide-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+
+.slide-svg {
+  width: 100%;
+  height: auto;
+  display: block;
 }

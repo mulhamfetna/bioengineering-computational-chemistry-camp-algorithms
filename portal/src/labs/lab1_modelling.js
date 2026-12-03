@@ -1,3 +1,5 @@
+import { getThemePalette } from '../theme.js';
+
 const SCENARIOS = [
   {
     prompt:
@@ -113,32 +115,32 @@ export function mountLab1(container) {
         <div id="pae-box" style="display:none; margin-bottom:0.9rem;">
           <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:0.35rem;">
             <span><strong>Interactive PAE Heatmap</strong> (click a row/domain)</span>
-            <span id="pae-ref-label" style="color:#5eead4;">Ref: CORE</span>
+            <span id="pae-ref-label" style="color:var(--main-teal-text);">Ref: CORE</span>
           </div>
           <canvas id="pae-canvas" width="270" height="270" style="width:100%; max-width:270px; border-radius:8px; border:1px solid var(--border-subtle); cursor:crosshair; display:block;"></canvas>
-          <div style="font-size:0.72rem; color:var(--text-muted); margin-top:0.35rem;">
-            <span style="color:#10b981;">■ &lt;4 Å</span> ·
-            <span style="color:#f59e0b;">■ 10–14 Å</span> ·
-            <span style="color:#f43f5e;">■ &gt;15 Å</span> (illustrative PAE on real domains)
+          <div style="font-size:0.71rem; color:var(--text-muted); margin-top:0.28rem;">
+            <span style="color:var(--ok-emerald); font-weight:700;">■ &lt;4 Å</span> ·
+            <span style="color:var(--warn-amber); font-weight:700;">■ 10–14 Å</span> ·
+            <span style="color:var(--danger-rose); font-weight:700;">■ &gt;15 Å</span> (illustrative PAE)
           </div>
         </div>
 
-        <div style="border-top:1px solid var(--border-subtle); padding-top:0.85rem;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
-            <span style="font-size:0.82rem; font-weight:700;">Detective Challenge</span>
+        <div style="border-top:1px solid var(--border-subtle); padding-top:0.6rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+            <span style="font-size:0.8rem; font-weight:700;">Detective Challenge</span>
             <span id="quiz-score" class="badge badge-main">Score: 0 / 3</span>
           </div>
-          <p id="quiz-prompt" style="font-size:0.8rem; color:var(--text-primary); margin:0.3rem 0 0.6rem;"></p>
-          <div id="quiz-options" style="display:flex; flex-direction:column; gap:0.4rem;"></div>
-          <p id="quiz-feedback" style="font-size:0.78rem; margin:0.55rem 0 0; min-height:2.2em;"></p>
-          <div style="display:flex; justify-content:space-between; margin-top:0.5rem;">
-            <button class="btn btn-secondary" id="quiz-prev" style="font-size:0.76rem; padding:0.35rem 0.7rem;">Prev</button>
-            <button class="btn btn-secondary" id="quiz-next" style="font-size:0.76rem; padding:0.35rem 0.7rem;">Next</button>
+          <p id="quiz-prompt" style="font-size:0.76rem; color:var(--text-primary); margin:0.2rem 0 0.45rem;"></p>
+          <div id="quiz-options" style="display:flex; flex-direction:column; gap:0.3rem;"></div>
+          <p id="quiz-feedback" style="font-size:0.74rem; margin:0.4rem 0 0; min-height:1.5em;"></p>
+          <div style="display:flex; justify-content:space-between; margin-top:0.35rem;">
+            <button class="btn btn-secondary" id="quiz-prev" style="font-size:0.72rem; padding:0.28rem 0.6rem;">Prev</button>
+            <button class="btn btn-secondary" id="quiz-next" style="font-size:0.72rem; padding:0.28rem 0.6rem;">Next</button>
           </div>
         </div>
       </aside>
 
-      <section>
+      <section class="stage-col">
         <div id="lab1-viewport" class="viewport-3d">
           <div style="padding:1.5rem; color:var(--text-muted);">Loading 3D structures (4AKE &amp; 1AKE)...</div>
         </div>
@@ -150,19 +152,19 @@ export function mountLab1(container) {
           </div>
           <div class="metric-box">
             <div class="metric-label">CORE-only RMSD</div>
-            <div class="metric-value" id="m-core" style="color:#10b981;">—</div>
+            <div class="metric-value" id="m-core" style="color:var(--ok-emerald);">—</div>
           </div>
           <div class="metric-box">
             <div class="metric-label">Max LID Shift</div>
-            <div class="metric-value" id="m-max" style="color:#f59e0b;">—</div>
+            <div class="metric-value" id="m-max" style="color:var(--warn-amber);">—</div>
           </div>
           <div class="metric-box">
             <div class="metric-label">Current Diagnostic</div>
-            <div class="metric-value" id="m-diag" style="font-size:0.9rem;">Open vs. Closed</div>
+            <div class="metric-value" id="m-diag" style="font-size:0.88rem;">Open vs. Closed</div>
           </div>
         </div>
 
-        <div id="lab1-explain" class="panel" style="margin-top:0.9rem; font-size:0.86rem; color:var(--text-muted);"></div>
+        <div id="lab1-explain" class="panel" style="font-size:0.85rem; color:var(--text-muted);"></div>
       </section>
     </div>
   `;
@@ -178,7 +180,7 @@ export function mountLab1(container) {
     sc.options.forEach((opt) => {
       const btn = document.createElement('button');
       btn.className = 'btn btn-secondary';
-      btn.style.cssText = 'text-align:left; justify-content:flex-start; font-size:0.77rem; padding:0.45rem 0.65rem; white-space:normal;';
+      btn.style.cssText = 'text-align:left; justify-content:flex-start; font-size:0.73rem; padding:0.34rem 0.55rem; white-space:normal; line-height:1.3;';
       btn.textContent = opt.label;
       btn.addEventListener('click', () => {
         if (opt.ok) {
@@ -186,15 +188,15 @@ export function mountLab1(container) {
             answered[scenarioIdx] = true;
             score += 1;
           }
-          btn.style.borderColor = '#10b981';
-          btn.style.background = 'rgba(16,185,129,0.18)';
-          fbEl.style.color = '#34d399';
+          btn.style.borderColor = 'var(--ok-emerald)';
+          btn.style.background = 'rgba(16,185,129,0.16)';
+          fbEl.style.color = 'var(--ok-emerald)';
           fbEl.textContent = sc.explain;
           container.querySelector('#quiz-score').textContent = `Score: ${score} / ${SCENARIOS.length}`;
         } else {
-          btn.style.borderColor = '#f43f5e';
-          btn.style.background = 'rgba(244,63,94,0.16)';
-          fbEl.style.color = '#fda4af';
+          btn.style.borderColor = 'var(--danger-rose)';
+          btn.style.background = 'rgba(244,63,94,0.14)';
+          fbEl.style.color = 'var(--danger-rose)';
           fbEl.textContent = 'Not quite—check which quantity that tool optimizes and try another option.';
         }
       });
@@ -238,7 +240,8 @@ export function mountLab1(container) {
 
     const dimIfFiltered = (resi, baseColor) => {
       if (domainFilter === 'ALL') return baseColor;
-      return domainOfRes(resi) === domainFilter ? baseColor : '#273449';
+      const dimCol = getThemePalette().dark ? '#273449' : '#cbd5e1';
+      return domainOfRes(resi) === domainFilter ? baseColor : dimCol;
     };
 
     const diagEl = container.querySelector('#m-diag');
@@ -267,7 +270,7 @@ export function mountLab1(container) {
         ? 'SWISS-MODEL + 3-res Alignment Bug!'
         : `SWISS-MODEL (${swissState === 'open' ? '4AKE Open' : '1AKE Closed'})`;
       explainEl.innerHTML = alignmentShiftBug
-        ? '<strong style="color:#fda4af;">Alignment Error Trap:</strong> Target–template misalignment shifts residues out of register in the LID pocket (red). Force-field refinement only cleans geometry—it cannot fix a shifted alignment.'
+        ? '<strong style="color:var(--danger-rose);">Alignment Error Trap:</strong> Target–template misalignment shifts residues out of register in the LID pocket (red). Force-field refinement only cleans geometry—it cannot fix a shifted alignment.'
         : '<strong>Template Inheritance:</strong> SWISS-MODEL copies the template backbone directly via ProMod3. Picking an apo vs. holo template locks your pocket open or closed.';
     } else if (mode === 'af_plddt') {
       const mAf = viewer.addModel(data.pdb_open, 'pdb');
@@ -380,15 +383,24 @@ export function mountLab1(container) {
 
       const vp = container.querySelector('#lab1-viewport');
       vp.innerHTML = '';
-      viewer = window.$3Dmol.createViewer(vp, { backgroundColor: '#060b13' });
+      viewer = window.$3Dmol.createViewer(vp, { backgroundColor: getThemePalette().bg3d });
       render3D();
     })
     .catch((err) => {
-      container.querySelector('#lab1-viewport').innerHTML = `<div style="padding:1.5rem; color:#fda4af;">Failed to load Case 1 data: ${err.message}</div>`;
+      container.querySelector('#lab1-viewport').innerHTML = `<div style="padding:1.5rem; color:var(--danger-rose);">Failed to load Case 1 data: ${err.message}</div>`;
     });
+
+  const onTheme = () => {
+    if (viewer) {
+      viewer.setBackgroundColor(getThemePalette().bg3d);
+      render3D();
+    }
+  };
+  window.addEventListener('bioex-theme-change', onTheme);
 
   return () => {
     destroyed = true;
+    window.removeEventListener('bioex-theme-change', onTheme);
     viewer = null;
   };
 }

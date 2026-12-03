@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/controls/OrbitControls.js';
+import { getThemePalette } from '../theme.js';
 
 const SCENARIOS = [
   {
@@ -70,37 +71,41 @@ export function mountLab4(container) {
           </div>
         </div>
 
-        <div id="ctrl-pbc" style="padding:0.75rem; background:var(--bg-card); border-radius:8px; margin-bottom:0.85rem;">
-          <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.79rem; margin-bottom:0.4rem; cursor:pointer;">
-            <input type="checkbox" id="chk-unwrap" /> Apply <code>trjconv -pbc mol</code> (Fix broken chains!)
+        <div id="ctrl-pbc" style="padding:0.65rem; background:var(--bg-card); border-radius:8px; margin-bottom:0.7rem;">
+          <label class="chk-row">
+            <input type="checkbox" id="chk-unwrap" />
+            <span>Apply <code>trjconv -pbc mol</code> (Fix broken chains!)</span>
           </label>
-          <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.79rem; margin-bottom:0.4rem; cursor:pointer;">
-            <input type="checkbox" id="chk-ghosts" checked /> Show Periodic Image Ghosts (PBC Tiles)
+          <label class="chk-row">
+            <input type="checkbox" id="chk-ghosts" checked />
+            <span>Show Periodic Image Ghosts (PBC Tiles)</span>
           </label>
-          <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.79rem; cursor:pointer;">
-            <input type="checkbox" id="chk-cutoff" checked /> Show Verlet Cutoff Sphere &amp; PME Grid
+          <label class="chk-row" style="margin-bottom:0;">
+            <input type="checkbox" id="chk-cutoff" checked />
+            <span>Show Verlet Cutoff Sphere &amp; PME Grid</span>
           </label>
         </div>
 
-        <div id="ctrl-em" style="display:none; padding:0.75rem; background:var(--bg-card); border-radius:8px; margin-bottom:0.85rem;">
-          <p style="font-size:0.78rem; color:var(--text-muted); margin:0 0 0.5rem;">
+        <div id="ctrl-em" style="display:none; padding:0.65rem; background:var(--bg-card); border-radius:8px; margin-bottom:0.7rem;">
+          <p style="font-size:0.77rem; color:var(--text-muted); margin:0 0 0.45rem;">
             Overlapping atoms start with huge repulsive red force vectors. Click below to relax downhill along <code>-∇V</code>!
           </p>
           <div style="display:flex; gap:0.4rem;">
-            <button class="btn btn-primary" id="btn-em-run" style="flex:1; font-size:0.76rem;">Run Steepest Descent</button>
-            <button class="btn btn-secondary" id="btn-em-reset" style="font-size:0.76rem;">Reset Clash</button>
+            <button class="btn btn-primary" id="btn-em-run" style="flex:1; font-size:0.75rem;">Run Steepest Descent</button>
+            <button class="btn btn-secondary" id="btn-em-reset" style="font-size:0.75rem;">Reset Clash</button>
           </div>
         </div>
 
-        <div id="ctrl-int" style="display:none; padding:0.75rem; background:var(--bg-card); border-radius:8px; margin-bottom:0.85rem;">
-          <div class="control-group" style="margin-bottom:0.55rem;">
-            <label>Time Step (Δt) <span id="dt-label" style="color:#5eead4;">1.5 fs</span></label>
+        <div id="ctrl-int" style="display:none; padding:0.65rem; background:var(--bg-card); border-radius:8px; margin-bottom:0.7rem;">
+          <div class="control-group" style="margin-bottom:0.5rem;">
+            <label>Time Step (Δt) <span id="dt-label" style="color:var(--main-teal-text);">1.5 fs</span></label>
             <input type="range" id="dt-slider" min="0.5" max="5.0" step="0.5" value="1.5" />
           </div>
-          <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; margin-bottom:0.55rem; cursor:pointer;">
-            <input type="checkbox" id="chk-lincs" checked /> Enable <code>LINCS</code> (<code>constraints = h-bonds</code>)
+          <label class="chk-row" style="margin-bottom:0.5rem;">
+            <input type="checkbox" id="chk-lincs" checked />
+            <span>Enable <code>LINCS</code> (<code>constraints = h-bonds</code>)</span>
           </label>
-          <button class="btn btn-secondary" id="btn-int-reset" style="width:100%; font-size:0.76rem;">Reset / Re-cool Molecule</button>
+          <button class="btn btn-secondary" id="btn-int-reset" style="width:100%; font-size:0.75rem;">Reset / Re-cool Molecule</button>
         </div>
 
         <div style="border-top:1px solid var(--border-subtle); padding-top:0.8rem;">
@@ -118,17 +123,17 @@ export function mountLab4(container) {
         </div>
       </aside>
 
-      <section>
-        <div id="lab4-viewport" class="viewport-3d" style="height:375px;"></div>
+      <section class="stage-col">
+        <div id="lab4-viewport" class="viewport-3d" style="height:360px;"></div>
 
-        <div class="metric-grid" style="margin-top:0.75rem;">
+        <div class="metric-grid">
           <div class="metric-box">
             <div class="metric-label">Algorithm</div>
-            <div class="metric-value" id="m4-algo" style="font-size:0.9rem;">PBC + Verlet + PME</div>
+            <div class="metric-value" id="m4-algo" style="font-size:0.88rem;">PBC + Verlet + PME</div>
           </div>
           <div class="metric-box">
             <div class="metric-label">Status / Stability</div>
-            <div class="metric-value" id="m4-status" style="font-size:0.9rem; color:#10b981;">Stable</div>
+            <div class="metric-value" id="m4-status" style="font-size:0.88rem; color:var(--ok-emerald);">Stable</div>
           </div>
           <div class="metric-box">
             <div class="metric-label">Energy / Force</div>
@@ -136,14 +141,14 @@ export function mountLab4(container) {
           </div>
           <div class="metric-box">
             <div class="metric-label">Real GMX 1L2Y</div>
-            <div class="metric-value" id="m4-gmx" style="font-size:0.86rem;">dt=2fs OK / 6fs Crash</div>
+            <div class="metric-value" id="m4-gmx" style="font-size:0.84rem;">dt=2fs OK / 6fs Crash</div>
           </div>
         </div>
 
-        <div class="panel" style="margin-top:0.85rem;">
-          <strong id="plot4-title" style="font-size:0.9rem; display:block; margin-bottom:0.4rem;">Real-Time Energy &amp; GROMACS Verification Plot</strong>
-          <canvas id="plot4-canvas" width="760" height="175" style="width:100%; height:175px; border-radius:8px; border:1px solid var(--border-subtle); display:block;"></canvas>
-          <div id="lab4-explain" style="margin-top:0.55rem; font-size:0.82rem; color:var(--text-muted);"></div>
+        <div class="panel">
+          <strong id="plot4-title" style="font-size:0.88rem; color:var(--bioex-navy); display:block; margin-bottom:0.35rem;">Real-Time Energy &amp; GROMACS Verification Plot</strong>
+          <canvas id="plot4-canvas" width="760" height="170" class="plot-canvas-wide"></canvas>
+          <div id="lab4-explain" style="margin-top:0.5rem; font-size:0.82rem; color:var(--text-muted);"></div>
         </div>
       </section>
     </div>
@@ -152,9 +157,9 @@ export function mountLab4(container) {
   // Setup Three.js scene
   const vp = container.querySelector('#lab4-viewport');
   const width = vp.clientWidth || 760;
-  const height = 375;
+  const height = vp.clientHeight || 360;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#060b13');
+  scene.background = new THREE.Color(getThemePalette().bg3d);
   const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 200);
   camera.position.set(11, 8, 14);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -296,10 +301,10 @@ export function mountLab4(container) {
 
   function stepIntegrator() {
     if (intState.exploded) return;
-    const h = dtFs * 0.032; // Scaled internal units tuned so: LINCS OFF explodes >= 2.0 fs, LINCS ON stable at 2.0 fs & explodes >= 4.0 fs
+    const h = dtFs * 0.028; // Scaled internal units tuned so: LINCS OFF explodes >= 2.0 fs, LINCS ON stable <= 3.5 fs & explodes >= 4.0 fs
     const a = intState.atoms;
-    const kCC = 42.0, rCC = 2.1;
-    const kCH = 310.0, rCH = 1.4; // Fast C-H bond stiffness!
+    const kCC = 2150.0, rCC = 2.1;
+    const kCH = 1550.0, rCH = 1.4; // Fast C-H bond frequency!
 
     const calcForce = () => {
       const f = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
@@ -394,37 +399,57 @@ export function mountLab4(container) {
   }
 
   function drawPlot() {
+    const pal = getThemePalette();
     const canvas = container.querySelector('#plot4-canvas');
     const ctx = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
-    ctx.fillStyle = '#060b13';
+    ctx.fillStyle = pal.bgCanvas;
     ctx.fillRect(0, 0, w, h);
 
-    const drawSeries = (xs, ys, col, label, yLabel) => {
+    const drawSeries = (xs, ys, col, label, yLabel, minSpan = 1e-4) => {
       if (!ys.length) return;
-      const padL = 62, padR = 20, padT = 24, padB = 26;
+      const padL = 80, padR = 20, padT = 32, padB = 26;
       const pw = w - padL - padR, ph = h - padT - padB;
-      ctx.strokeStyle = 'rgba(158,176,199,0.28)';
+      ctx.strokeStyle = pal.axis;
       ctx.strokeRect(padL, padT, pw, ph);
       const minY = Math.min(...ys), maxY = Math.max(...ys);
-      const span = Math.max(1e-4, maxY - minY);
+      const rawSpan = maxY - minY;
+      const span = Math.max(minSpan, rawSpan);
+      const lo = rawSpan < minSpan ? (minY + maxY - span) * 0.5 : minY;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, pw, ph);
+      ctx.clip();
       ctx.strokeStyle = col;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ys.forEach((y, i) => {
         const px = padL + (i / Math.max(1, ys.length - 1)) * pw;
-        const py = padT + ph - ((y - minY) / span) * ph;
+        const py = padT + ph - ((y - lo) / span) * ph;
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       });
       ctx.stroke();
-      ctx.fillStyle = '#eef4fb';
-      ctx.font = 'bold 11px sans-serif';
-      ctx.fillText(label, padL + 8, padT + 15);
-      ctx.fillStyle = '#9eb0c7';
-      ctx.font = '10px sans-serif';
-      ctx.fillText(yLabel, 6, padT + 14);
-      ctx.fillText(minY.toExponential ? minY.toFixed(0) : minY, 6, padT + ph);
+      ctx.restore();
+
+      ctx.fillStyle = pal.text;
+      ctx.font = 'bold 11.5px Inter, sans-serif';
+      ctx.fillText(label, padL, 19);
+      ctx.save();
+      ctx.translate(16, padT + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = pal.muted;
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(yLabel, 0, 0);
+      ctx.restore();
+      ctx.fillStyle = pal.muted;
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      const loStr = Math.abs(lo) >= 1000 ? `${(lo / 1000).toFixed(0)}k` : lo.toFixed(1);
+      ctx.fillText(loStr, padL - 8, padT + ph);
+      ctx.textAlign = 'left';
     };
 
     if (mode === 'pbc') {
@@ -432,7 +457,7 @@ export function mountLab4(container) {
         drawSeries(
           gmxData.rmsd.time_ps,
           gmxData.rmsd.nm,
-          '#14b8a6',
+          pal.teal,
           'Real GROMACS 1L2Y Backbone RMSD (nm) after trjconv -pbc mol -center',
           'RMSD'
         );
@@ -442,13 +467,13 @@ export function mountLab4(container) {
         drawSeries(
           gmxData.em.step,
           gmxData.em.potential_kj,
-          '#f59e0b',
+          pal.amber,
           'Real GROMACS 1L2Y Steepest Descent Potential Energy (kJ/mol)',
           'V(r)'
         );
       }
     } else {
-      const col = intState.exploded ? '#f43f5e' : '#10b981';
+      const col = intState.exploded ? pal.rose : pal.emerald;
       drawSeries(
         intState.energyHist.map((_, i) => i),
         intState.energyHist,
@@ -456,7 +481,8 @@ export function mountLab4(container) {
         intState.exploded
           ? `EXPLODED at Δt = ${dtFs} fs! (Atoms jumped across steep energy wall)`
           : `Live Leap-frog Total Energy (Δt = ${dtFs} fs, LINCS = ${lincsOn ? 'ON' : 'OFF'})`,
-        'E_tot'
+        'E_tot',
+        0.5
       );
     }
   }
@@ -518,11 +544,11 @@ export function mountLab4(container) {
       const stEl = container.querySelector('#m4-status');
       if (maxF < 1.0) {
         stEl.textContent = 'Minimized!';
-        stEl.style.color = '#10b981';
+        stEl.style.color = 'var(--ok-emerald)';
         emRunning = false;
       } else {
         stEl.textContent = emRunning ? 'Relaxing...' : 'Clashing!';
-        stEl.style.color = emRunning ? '#f59e0b' : '#f43f5e';
+        stEl.style.color = emRunning ? 'var(--warn-amber)' : 'var(--danger-rose)';
       }
     } else {
       stepIntegrator();
@@ -534,7 +560,7 @@ export function mountLab4(container) {
       container.querySelector('#m4-energy').textContent = intState.exploded ? 'NaN / Blowup!' : lastE.toFixed(1);
       const stEl = container.querySelector('#m4-status');
       stEl.textContent = intState.exploded ? 'EXPLODED!' : 'Conserved';
-      stEl.style.color = intState.exploded ? '#f43f5e' : '#10b981';
+      stEl.style.color = intState.exploded ? 'var(--danger-rose)' : 'var(--ok-emerald)';
       drawPlot();
     }
 
@@ -556,7 +582,7 @@ export function mountLab4(container) {
     if (mode === 'pbc') {
       algoEl.textContent = 'PBC + Verlet + PME';
       stEl.textContent = unwrapPbc ? 'Fixed (-pbc mol)' : 'Raw Wrapped';
-      stEl.style.color = unwrapPbc ? '#10b981' : '#f59e0b';
+      stEl.style.color = unwrapPbc ? 'var(--ok-emerald)' : 'var(--warn-amber)';
       expEl.innerHTML =
         '<strong>Why your movie looks "broken":</strong> Notice the red bond jumping across the box when raw PBC wraps beads independently. Toggle <code>trjconv -pbc mol</code> to restore the intact chain!';
     } else if (mode === 'em') {
@@ -582,7 +608,7 @@ export function mountLab4(container) {
     sc.options.forEach((opt) => {
       const btn = document.createElement('button');
       btn.className = 'btn btn-secondary';
-      btn.style.cssText = 'text-align:left; justify-content:flex-start; font-size:0.75rem; padding:0.4rem 0.6rem; white-space:normal;';
+      btn.style.cssText = 'text-align:left; justify-content:flex-start; font-size:0.72rem; padding:0.32rem 0.55rem; line-height:1.28; white-space:normal;';
       btn.textContent = opt.label;
       btn.addEventListener('click', () => {
         if (opt.ok) {
@@ -590,15 +616,15 @@ export function mountLab4(container) {
             answered[scenarioIdx] = true;
             score += 1;
           }
-          btn.style.borderColor = '#10b981';
-          btn.style.background = 'rgba(16,185,129,0.18)';
-          fbEl.style.color = '#34d399';
+          btn.style.borderColor = 'var(--ok-emerald)';
+          btn.style.background = 'rgba(16,185,129,0.16)';
+          fbEl.style.color = 'var(--ok-emerald)';
           fbEl.textContent = sc.explain;
           container.querySelector('#l4-quiz-score').textContent = `Score: ${score} / ${SCENARIOS.length}`;
         } else {
-          btn.style.borderColor = '#f43f5e';
-          btn.style.background = 'rgba(244,63,94,0.16)';
-          fbEl.style.color = '#fda4af';
+          btn.style.borderColor = 'var(--danger-rose)';
+          btn.style.background = 'rgba(244,63,94,0.14)';
+          fbEl.style.color = 'var(--danger-rose)';
           fbEl.textContent = 'Not quite—think about how PBC wrapping vs. time-step stability actually behaves.';
         }
       });
@@ -663,8 +689,28 @@ export function mountLab4(container) {
     })
     .catch(() => {});
 
+  const onTheme = () => {
+    scene.background = new THREE.Color(getThemePalette().bg3d);
+    drawPlot();
+  };
+  window.addEventListener('bioex-theme-change', onTheme);
+
+  const onResize = () => {
+    const nw = vp.clientWidth || 760;
+    const nh = vp.clientHeight || 360;
+    camera.aspect = nw / nh;
+    camera.updateProjectionMatrix();
+    renderer.setSize(nw, nh);
+  };
+  const ro = new ResizeObserver(() => onResize());
+  ro.observe(vp);
+  window.addEventListener('resize', onResize);
+
   return () => {
     destroyed = true;
+    window.removeEventListener('bioex-theme-change', onTheme);
+    window.removeEventListener('resize', onResize);
+    ro.disconnect();
     if (rafId) cancelAnimationFrame(rafId);
     controls.dispose();
     renderer.dispose();

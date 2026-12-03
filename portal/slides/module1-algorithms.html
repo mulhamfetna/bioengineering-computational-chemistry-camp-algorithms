@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Algorithms I — Protein Modelling, Docking &amp; AI Co-Folding</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%2314968f'/></svg>" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23288888'/></svg>" />
     <link rel="stylesheet" href="../vendor/reveal/reset.css" />
     <link rel="stylesheet" href="../vendor/reveal/reveal.css" />
     <link rel="stylesheet" href="../src/styles/theme.css" />
@@ -12,121 +12,102 @@
   </head>
   <body>
     <div class="legend-pill">
-      <a class="badge" style="background:var(--bg-card); color:var(--text-primary); border:1px solid var(--border-subtle); text-decoration:none;" href="../index.html">← 3D Lab Portal</a>
-      <span class="badge badge-main">Teal = Live Main Content (90m)</span>
-      <span class="badge badge-further">Purple = Further Reading</span>
+      <div class="legend-group">
+        <a class="badge" style="background:var(--bg-surface); color:var(--bioex-navy); border:1px solid var(--border-subtle); text-decoration:none;" href="../index.html">← 3D Portal</a>
+        <span class="badge badge-main">Teal = Live Main Content (90m)</span>
+        <span class="badge badge-further">Purple = Further Reading</span>
+      </div>
+      <button class="theme-toggle-btn" data-theme-toggle type="button">🌙 Dark Mode</button>
     </div>
 
     <div class="reveal">
       <div class="slides">
         <!-- Slide 1: Cover -->
         <section>
-          <span class="badge badge-main">Module 1 · Algorithms I (Sat 9 Jan · 90 min)</span>
-          <h1 style="margin-top:0.55rem; font-size:2.15em;">Search Algorithms, Scoring Functions &amp; AI Structure Models</h1>
-          <p style="color:var(--text-muted); font-size:0.8em;">
-            Instructor: Mulham Fetna · Bioinformatics Explorer Computational Chemistry Training
+          <span class="badge badge-main">Bioinformatics Explorer · Module 1 · Algorithms I (Sat 9 Jan · 90 min)</span>
+          <h1 style="margin-top:0.55rem; font-size:2.0em;">Search Algorithms, Scoring Functions &amp; AI Structure Models</h1>
+          <p style="color:var(--text-muted); font-size:0.78em;">
+            Instructor: Mulham Fetna · Focus: Why different tools disagree on the <em>same</em> complex—and when to trust each.
           </p>
-          <div class="slide-columns" style="margin-top:1rem;">
+          <div class="slide-columns" style="margin-top:0.9rem;">
             <div class="card-main slide-box">
               <h3>Live Main Content (~85% of session)</h3>
               <ul>
-                <li><strong>Type 2 Focus:</strong> Why different tools produce different structures/poses for the <em>same</em> complex—and when to trust each.</li>
-                <li><strong>Block 1.1 — Protein Modelling:</strong> SWISS-MODEL vs. AlphaFold2 (<code>pLDDT</code> vs. <code>PAE</code>).</li>
-                <li><strong>Block 1.2 — Ligand Binding:</strong> AutoDock Vina vs. Boltz-2 (+ Nanoparticle pitfall).</li>
-                <li><strong>Block 1.3 — Protein–Protein:</strong> HADDOCK vs. ClusPro (AIRs vs. FFT cluster size).</li>
+                <li><strong>Block 1.1:</strong> SWISS-MODEL vs. AlphaFold2 (<code>pLDDT</code> vs. <code>PAE</code> trap).</li>
+                <li><strong>Block 1.2:</strong> AutoDock Vina vs. Boltz-2 (+ Nanoparticle docking caveat).</li>
+                <li><strong>Block 1.3:</strong> HADDOCK (<code>AIRs</code>) vs. ClusPro (<code>FFT</code> cluster consensus).</li>
               </ul>
             </div>
             <div class="card-further slide-box">
-              <h3>Further Reading (Color-Coded Purple)</h3>
+              <h3>Further Reading (Purple)</h3>
               <ul>
-                <li><strong>MODELLER:</strong> Spatial restraints &amp; simulated annealing optimization.</li>
-                <li><strong>AutoDock 4:</strong> Lamarckian Genetic Algorithm &amp; precomputed grid maps.</li>
-                <li>Deeper architecture intuition (Evoformer triangle consistency, SE(3) IPA, diffusion denoising).</li>
+                <li><strong>MODELLER:</strong> Spatial restraints &amp; simulated annealing.</li>
+                <li><strong>AutoDock 4:</strong> Lamarckian GA &amp; precomputed <code>AutoGrid</code> maps.</li>
+                <li>Deep architectural mechanics (Triangle Consistency, SE(3) IPA, Diffusion).</li>
               </ul>
             </div>
           </div>
         </section>
 
-        <!-- Slide 2: Why Tools Disagree -->
+        <!-- Slide 2: Type 2 Framing -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">Why Two Tools Disagree on the Same Input</h2>
+            <h2 style="margin:0; font-size:1.38em;">Why Two Tools Disagree on the Same Input</h2>
             <span class="badge badge-main">Main Content · Framing</span>
           </div>
-          <p style="font-size:0.78em; color:var(--text-muted); margin-top:0;">
-            Every tool in Module 1 answers two different algorithmic questions: <strong>(1) What space does it search?</strong> and <strong>(2) What quantity does it rank on?</strong>
-          </p>
-          <div class="card-main slide-box" style="font-size:0.68em;">
-            <table style="width:100%; border-collapse:collapse;">
-              <thead>
-                <tr style="border-bottom:1px solid var(--border-subtle); color:#5eead4;">
-                  <th style="text-align:left; padding:0.45rem;">Tool</th>
-                  <th style="text-align:left; padding:0.45rem;">What It Searches</th>
-                  <th style="text-align:left; padding:0.45rem;">What It Ranks On</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr style="border-bottom:1px solid var(--border-subtle);">
-                  <td style="padding:0.4rem;"><strong>SWISS-MODEL</strong></td>
-                  <td style="padding:0.4rem;">Known template structures in the PDB</td>
-                  <td style="padding:0.4rem;">Alignment quality + QMEANDisCo</td>
-                </tr>
-                <tr style="border-bottom:1px solid var(--border-subtle); color:#c4b5fd;">
-                  <td style="padding:0.4rem;"><strong>MODELLER</strong> <em>(Further Reading)</em></td>
-                  <td style="padding:0.4rem;">Conformations satisfying template restraints</td>
-                  <td style="padding:0.4rem;">Violation of objective function</td>
-                </tr>
-                <tr style="border-bottom:1px solid var(--border-subtle);">
-                  <td style="padding:0.4rem;"><strong>AlphaFold2</strong></td>
-                  <td style="padding:0.4rem;">No PDB search—predicts from evolution</td>
-                  <td style="padding:0.4rem;"><code>pLDDT</code> (local) &amp; <code>PAE</code> (inter-domain)</td>
-                </tr>
-                <tr style="border-bottom:1px solid var(--border-subtle);">
-                  <td style="padding:0.4rem;"><strong>AutoDock Vina</strong></td>
-                  <td style="padding:0.4rem;">Ligand poses (random restarts + BFGS)</td>
-                  <td style="padding:0.4rem;">Empirical energy score</td>
-                </tr>
-                <tr style="border-bottom:1px solid var(--border-subtle);">
-                  <td style="padding:0.4rem;"><strong>HADDOCK / ClusPro</strong></td>
-                  <td style="padding:0.4rem;">Restraint-guided vs. exhaustive FFT grid</td>
-                  <td style="padding:0.4rem;">Cluster rank (energy+AIRs vs. cluster size)</td>
-                </tr>
-                <tr>
-                  <td style="padding:0.4rem;"><strong>Boltz-2</strong></td>
-                  <td style="padding:0.4rem;">Generates complex directly via diffusion</td>
-                  <td style="padding:0.4rem;">Model confidence + affinity head</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="takeaway-bar">
-            <strong>Takeaway:</strong> Disagreement is not a bug—each tool optimizes a different mathematical definition of "best."
+          <div class="slide-visual-grid equal">
+            <div class="visual-card">
+              <div class="visual-title">Conceptual Pipeline Fork (Search vs. Ranking)</div>
+              <svg class="slide-svg" viewBox="0 0 600 270" xmlns="http://www.w3.org/2000/svg">
+                <rect x="14" y="105" width="132" height="58" rx="10" fill="var(--bg-card)" stroke="var(--bioex-blue)" stroke-width="2.2"/>
+                <text x="80" y="131" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-primary)">Same Complex</text>
+                <text x="80" y="149" text-anchor="middle" font-size="11" fill="var(--text-muted)">Sequence / Ligands</text>
+
+                <path d="M 146 134 C 180 134 180 56 212 56" fill="none" stroke="var(--main-teal-border)" stroke-width="2.5"/>
+                <path d="M 146 134 L 212 134" fill="none" stroke="var(--bioex-blue)" stroke-width="2.5"/>
+                <path d="M 146 134 C 180 134 180 212 212 212" fill="none" stroke="var(--further-purple)" stroke-width="2.5"/>
+
+                <rect x="212" y="25" width="372" height="60" rx="10" fill="var(--main-teal-soft)" stroke="var(--main-teal-border)" stroke-width="2"/>
+                <text x="226" y="49" font-size="12.5" font-weight="700" fill="var(--text-primary)">1. Physics Search (Vina, ClusPro, HADDOCK)</text>
+                <text x="226" y="69" font-size="11" fill="var(--text-muted)">Ranks by energy score OR largest cluster size</text>
+
+                <rect x="212" y="104" width="372" height="60" rx="10" fill="var(--bg-card)" stroke="var(--bioex-blue)" stroke-width="2"/>
+                <text x="226" y="128" font-size="12.5" font-weight="700" fill="var(--text-primary)">2. Template &amp; Restraints (SWISS-MODEL, MODELLER)</text>
+                <text x="226" y="148" font-size="11" fill="var(--text-muted)">Ranks by alignment quality, QMEANDisCo, or violation</text>
+
+                <rect x="212" y="183" width="372" height="60" rx="10" fill="var(--further-purple-soft)" stroke="var(--further-purple)" stroke-width="2"/>
+                <text x="226" y="207" font-size="12.5" font-weight="700" fill="var(--text-primary)">3. Generative AI (AlphaFold2, Boltz-2)</text>
+                <text x="226" y="227" font-size="11" fill="var(--text-muted)">Ranks by model confidence (pLDDT / PAE / ipTM)</text>
+              </svg>
+            </div>
+            <div class="card-main slide-box">
+              <h3>The Two Questions to Ask Every Tool</h3>
+              <ul>
+                <li><strong>1. What space does it search?</strong> PDB templates, a fixed grid box, 70k rotations, or learned coordinate denoising?</li>
+                <li><strong>2. What quantity does it rank on?</strong> Energy score (Vina), cluster population (ClusPro), or structural confidence (AlphaFold2 / Boltz-2)?</li>
+                <li><strong>Key Insight:</strong> Most tool disagreements happen because column #2 measures completely different quantities.</li>
+              </ul>
+            </div>
           </div>
         </section>
 
         <!-- Slide 3: SWISS-MODEL -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">Block 1.1 · SWISS-MODEL (Homology Modelling)</h2>
-            <span class="badge badge-main">Main Content · ~8 min</span>
+            <h2 style="margin:0; font-size:1.38em;">Block 1.1 · SWISS-MODEL (Template Copy &amp; Patch)</h2>
+            <span class="badge badge-main">Main Content · Visual Pipeline</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>5-Step Pipeline (Copy &amp; Patch)</h3>
-              <ul>
-                <li><strong>1. Template Search:</strong> <code>BLAST</code> (fast raw sequence) vs. <code>HHblits</code> (statistical profiles—finds distant relatives).</li>
-                <li><strong>2. Target–Template Alignment:</strong> Maps your sequence onto template residues.</li>
-                <li><strong>3. Model Building (<code>ProMod3</code>):</strong> Copies conserved backbone; loops from fragments/geometry; side chains from rotamer library (lowest clash).</li>
-                <li><strong>4. Refinement:</strong> Short force-field minimization to clean bad bond geometry.</li>
-                <li><strong>5. Quality Score (<code>QMEANDisCo</code>):</strong> Checks distance patterns vs. real crystal structures.</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Live Animated Pipeline · Alignment Shift &amp; Template Bias</div>
+              <canvas id="m1-swiss-anim" class="slide-canvas" width="650" height="285"></canvas>
             </div>
             <div class="card-main slide-box">
-              <h3>When to Trust — And When It Fails</h3>
+              <h3>Where Errors Start</h3>
               <ul>
-                <li><strong>Great when:</strong> Template identity &gt; 40–50% and you want a specific functional conformation (e.g., holo vs. apo).</li>
-                <li><strong>Failure Mode 1 (Alignment Shift):</strong> Most modelling errors start at step 2. A shifted register cannot be fixed by refinement.</li>
-                <li><strong>Failure Mode 2 (Template Bias):</strong> On <em>Adenylate Kinase</em>, picking <code>4AKE</code> gives an open pocket while <code>1AKE</code> gives a closed pocket—100% identity, <strong>7.13 Å global RMSD</strong>!</li>
+                <li><strong><code>HHblits</code> vs. <code>BLAST</code>:</strong> Statistical profiles catch distant homologs raw sequences miss.</li>
+                <li><strong>Alignment Shift:</strong> Most errors start here—minimization fixes local clashes, never register shifts.</li>
+                <li><strong>State Bias (<code>4AKE</code> vs <code>1AKE</code>):</strong> 100% identical sequences still differ by <strong>7.13 Å</strong> if the template is open vs. closed!</li>
               </ul>
             </div>
           </div>
@@ -135,337 +116,282 @@
         <!-- Slide 4: AlphaFold2 -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">Block 1.1 · AlphaFold2 (Evolutionary Deep Learning)</h2>
-            <span class="badge badge-main">Main Content · ~10 min</span>
+            <h2 style="margin:0; font-size:1.38em;">Block 1.1 · AlphaFold2 (Co-Evolution + 3D Geometry)</h2>
+            <span class="badge badge-main">Main Content · Architecture Motion</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>How It Works Without Copying a Template</h3>
-              <ul>
-                <li><strong>MSA Co-evolution:</strong> Thousands of orthologs reveal correlated mutations—if two positions mutate together across species, they likely touch in 3D.</li>
-                <li><strong>Evoformer:</strong> Exchanges information between sequence (MSA) and residue-pair tensors; <em>triangle updates</em> enforce geometric consistency.</li>
-                <li><strong>Structure Module (<code>IPA</code>):</strong> Invariant Point Attention predicts 3D coordinates independently of how the protein is rotated.</li>
-                <li><strong>Recycling:</strong> Feeds predicted coordinates back through the network to refine geometry.</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Live Motion Graphic · MSA Co-Evolution → Triangle Rule → SE(3) IPA</div>
+              <canvas id="m1-af2-anim" class="slide-canvas" width="650" height="270"></canvas>
             </div>
             <div class="card-main slide-box">
-              <h3><code>pLDDT</code> vs. <code>PAE</code> — The Docking Trap</h3>
+              <h3>How It Predicts Without a Template</h3>
               <ul>
-                <li><strong><code>pLDDT</code> (0–100, per residue):</strong> Local accuracy inside each secondary-structure block.</li>
-                <li><strong><code>PAE</code> (Predicted Aligned Error, in Å):</strong> Uncertainty between pairs of residues—especially across two domains!</li>
-                <li><strong>Adenylate Kinase Reality Check:</strong> CORE aligns to <code>1.55 Å</code>, but the LID swings up to <code>23.95 Å</code>! High <code>pLDDT</code> inside both domains can still hide huge inter-domain <code>PAE</code>.</li>
+                <li><strong>MSA Co-evolution:</strong> Correlated mutations across species pinpoint touching residues.</li>
+                <li><strong>Evoformer Triangle Update:</strong> Enforces physical distance consistency between triplets (A–B–C).</li>
+                <li><strong>IPA (Structure Module):</strong> Local coordinate frames stay invariant when rotating the protein, refined via 3x recycling.</li>
               </ul>
             </div>
-          </div>
-          <div class="takeaway-bar">
-            <strong>Golden Rule:</strong> Check <code>pLDDT</code> for local pocket quality, and ALWAYS check off-diagonal <code>PAE</code> before docking into an inter-domain cleft.
           </div>
         </section>
 
-        <!-- Slide 5: Further Reading - MODELLER & AF2 Math -->
+        <!-- Slide 5: pLDDT vs PAE Trap -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">Further Reading · MODELLER &amp; Geometric Mechanics</h2>
-            <span class="badge badge-further">Further Reading · Self-Paced</span>
+            <h2 style="margin:0; font-size:1.38em;">Block 1.1 · The Docking Trap: <code>pLDDT</code> vs. <code>PAE</code></h2>
+            <span class="badge badge-main">Main Content · Real 4AKE/1AKE Data</span>
           </div>
-          <div class="slide-columns">
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Case 1 Curve &amp; Matrix · High pLDDT Hides 23.95 Å Domain Motion</div>
+              <canvas id="m1-case1-charts" class="slide-canvas" width="650" height="275"></canvas>
+            </div>
+            <div class="card-main slide-box">
+              <h3>Diagnostic Checklist Before Docking</h3>
+              <ul>
+                <li><strong><code>pLDDT</code> (&gt;90):</strong> Only confirms each domain folds properly locally (CORE aligns to <code>1.55 Å</code>).</li>
+                <li><strong><code>PAE</code> (Off-diagonal red/amber blocks):</strong> Warns that domain-to-domain angles can swing up to <strong>23.95 Å</strong>!</li>
+                <li><strong>Rule:</strong> Never blindly dock into an inter-domain pocket without inspecting <code>PAE</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide 6: Full-Viewport Lab 1 -->
+        <section class="lab-slide" data-background-iframe="../index.html?embed=lab1" data-background-interactive></section>
+
+        <!-- Slide 7: Further Reading - MODELLER -->
+        <section>
+          <div class="slide-header further">
+            <h2 style="margin:0; font-size:1.38em;">Further Reading · MODELLER (Spatial Restraints)</h2>
+            <span class="badge badge-further">Further Reading · Purple Track</span>
+          </div>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Gaussian Distance Rules + Simulated Annealing Minimization Curve</div>
+              <canvas id="m1-modeller-fig" class="slide-canvas" width="650" height="255"></canvas>
+            </div>
             <div class="card-further slide-box">
-              <h3>MODELLER: Satisfaction of Spatial Restraints</h3>
+              <h3>Rules Instead of Literal Coordinate Copying</h3>
               <ul>
-                <li><strong>Different Philosophy:</strong> Doesn't copy template coordinates literally—extracts probability distributions of residue distances and dihedral angles as <em>rules</em>.</li>
-                <li><strong>Stereochemistry Prior:</strong> Adds bond-length/angle rules from known proteins.</li>
-                <li><strong>Optimization:</strong> Combines everything into one objective function, then minimizes via <strong>Conjugate Gradient + Simulated Annealing MD</strong>.</li>
-                <li><strong>When useful:</strong> Blending multiple templates or injecting experimental NMR/crosslink distances.</li>
+                <li>Extracts probability distributions (restraints) for inter-residue distances and dihedral angles from one or more templates.</li>
+                <li>Adds universal bond/angle stereochemistry rules into one objective function.</li>
+                <li>Optimizes via <strong>Conjugate Gradient + Simulated Annealing MD</strong>—ideal for blending multiple templates.</li>
               </ul>
             </div>
-            <div class="card-further slide-box">
-              <h3>Why Evoformer &amp; IPA Need Special Geometry</h3>
-              <ul>
-                <li><strong>Triangle Inequality Check:</strong> Real 3D distances satisfy triangle bounds (<i>d</i><sub>AC</sub> &le; <i>d</i><sub>AB</sub> + <i>d</i><sub>BC</sub>). Triangle attention/updates prevent physically impossible pair predictions.</li>
-                <li><strong>SE(3) Equivariance (IPA):</strong> Standard ML layers break if you rotate a PDB by 90°. IPA attaches a local coordinate frame to each residue backbone so predictions rotate smoothly with the molecule.</li>
-              </ul>
-            </div>
-          </div>
-          <div class="takeaway-bar further">
-            <strong>Explore After Class:</strong> See <code>cases/case1_protein_modelling/server_guide.md</code> for running SWISS-MODEL, ColabFold, and a MODELLER script template.
           </div>
         </section>
 
-        <!-- Slide 6: Embedded Interactive Lab 1 -->
+        <!-- Slide 8: Small-Molecule Docking Problem -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.35em;">Interactive 3D Lab 1 · Protein Modelling Detective</h2>
-            <span class="badge badge-main">Live Challenge · 4AKE vs. 1AKE</span>
+            <h2 style="margin:0; font-size:1.38em;">Block 1.2 · Small-Molecule Docking: Search vs. Scoring</h2>
+            <span class="badge badge-main">Main Content · Energy Landscape</span>
           </div>
-          <iframe class="embed-lab" src="../index.html?embed=lab1" title="Interactive Lab 1"></iframe>
-        </section>
-
-        <!-- Slide 7: Block 1.2 - Ligand Docking Problem -->
-        <section>
-          <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">Block 1.2 · Small-Molecule Docking: Search vs. Scoring</h2>
-            <span class="badge badge-main">Main Content · ~6 min</span>
-          </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>Why Brute Force Fails</h3>
-              <ul>
-                <li><strong>Ligand Degrees of Freedom:</strong> 3 translations (<i>x,y,z</i>) + 3 orientations + <i>k</i> rotatable single bonds (torsions).</li>
-                <li>Even 10 rotatable bonds create a combinatorial space impossible to test exhaustively on a fine grid.</li>
-                <li><strong>Grid Box Rule:</strong> Defines the hard boundary where searching is allowed. Anything outside is unreachable.</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Non-Convex Pose Energy Curve (Search Failure vs. Scoring Failure)</div>
+              <canvas id="m1-dock-problem" class="slide-canvas" width="650" height="260"></canvas>
             </div>
             <div class="card-main slide-box">
-              <h3>Two Independent Failure Modes</h3>
+              <h3>Two Independent Problems</h3>
               <ul>
-                <li><strong>1. Search Failure:</strong> Walkers never land in the native pocket (too big a box or too low <code>exhaustiveness</code>).</li>
-                <li><strong>2. Scoring Failure:</strong> Vina finds the true crystal pose, yet ranks a wrong decoy #1 because empirical weights are approximate.</li>
-                <li><em>Teaching rule:</em> A negative kcal/mol score never proves binding if the box missed the pocket!</li>
+                <li><strong>Search Space:</strong> 3 translations + 3 rotations + <i>k</i> rotatable torsions inside a hard Grid Box.</li>
+                <li><strong>Search Failure:</strong> Walkers never visit the green native valley (box misplaced or low <code>exhaustiveness</code>).</li>
+                <li><strong>Scoring Failure:</strong> Walkers find the true crystal pose, yet imperfect weights rank a decoy #1!</li>
               </ul>
             </div>
-          </div>
-          <div class="takeaway-bar">
-            <strong>Real Benchmark (3PTB Trypsin + Benzamidine):</strong> Misplacing the box still outputs <code>-4.48 kcal/mol</code> at <code>17.29 Å</code> away from the crystal pocket!
           </div>
         </section>
 
-        <!-- Slide 8: AutoDock Vina -->
+        <!-- Slide 9: AutoDock Vina -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">Block 1.2 · AutoDock Vina (ILS + Empirical Scoring)</h2>
-            <span class="badge badge-main">Main Content · ~10 min</span>
+            <h2 style="margin:0; font-size:1.38em;">Block 1.2 · AutoDock Vina (ILS + BFGS + Empirical Score)</h2>
+            <span class="badge badge-main">Main Content · Live Motion + Real 3PTB Bars</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>Search: Iterated Local Search + BFGS</h3>
-              <ul>
-                <li>Randomly perturb position, orientation, and torsion angles inside the box.</li>
-                <li>Run <strong>BFGS</strong> quasi-Newton local optimization to slide to the bottom of the nearest energy minimum.</li>
-                <li>Keep improvements and repeat across <code>exhaustiveness</code> independent runs.</li>
-                <li><strong>Real proof (55 Å blind box, seed 4):</strong> <code>exhaustiveness=1</code> missed (<code>11.09 Å</code>); raising to <code>16</code> rescued it (<code>0.37 Å</code>, <code>-6.11 kcal/mol</code>).</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Animated Walkers Inside Box &amp; Verified 3PTB+BEN RMSD Results</div>
+              <canvas id="m1-vina-fig" class="slide-canvas" width="650" height="270"></canvas>
             </div>
             <div class="card-main slide-box">
-              <h3>Scoring: Empirical Regression Function</h3>
+              <h3>What Settings Actually Do</h3>
               <ul>
-                <li>Fitted to experimental binding affinities across 5 physical interaction terms:</li>
-                <li><strong>2 Gaussian steric attraction terms</strong> + <strong>1 repulsion clash wall</strong>.</li>
-                <li><strong>Hydrophobic contact</strong> + <strong>Hydrogen-bond term</strong>.</li>
-                <li><strong>Rotatable-bond penalty:</strong> Penalizes floppy ligands for losing entropy upon freezing in the pocket.</li>
+                <li><strong>Search:</strong> Random perturbations + <code>BFGS</code> local optimization across <code>exhaustiveness</code> parallel runs.</li>
+                <li><strong><code>exhaustiveness</code>:</strong> Raises probability of finding the pocket (rescued <code>11.09 Å</code> &rarr; <code>0.37 Å</code>)—never makes scoring smarter!</li>
+                <li><strong>Scoring Terms:</strong> 2 Gaussian attractions, repulsion wall, hydrophobic, H-bond, rotatable-bond entropy penalty.</li>
               </ul>
             </div>
-          </div>
-          <div class="takeaway-bar">
-            <strong>Key Setting Insight:</strong> Raising <code>exhaustiveness</code> improves <em>search odds</em>—it NEVER makes the scoring formula smarter!
           </div>
         </section>
 
-        <!-- Slide 9: Further Reading - AutoDock 4 -->
+        <!-- Slide 10: Further Reading - AutoDock 4 -->
         <section>
-          <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">Further Reading · AutoDock 4 (Lamarckian GA)</h2>
+          <div class="slide-header further">
+            <h2 style="margin:0; font-size:1.38em;">Further Reading · AutoDock 4 (Lamarckian GA)</h2>
             <span class="badge badge-further">Further Reading · 1-Slide Contrast</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-further slide-box">
-              <h3>Lamarckian Genetic Algorithm</h3>
-              <ul>
-                <li>Treats ligand poses as a <strong>population of genomes</strong> (translation + quaternion + torsion genes).</li>
-                <li>Evolves through <strong>crossover</strong> and <strong>mutation</strong> across generations.</li>
-                <li><strong>Lamarckian Twist:</strong> Local optimization improves an individual pose, and those improved coordinates are written back into its genome for offspring!</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Lamarckian Evolutionary Loop + Precomputed AutoGrid Maps</div>
+              <canvas id="m1-ad4-fig" class="slide-canvas" width="650" height="270"></canvas>
             </div>
             <div class="card-further slide-box">
-              <h3>Precomputed Grids vs. Vina On-the-Fly</h3>
+              <h3>Why AD4 Needs a Grid Step That Vina Skips</h3>
               <ul>
-                <li><strong>AutoGrid Step:</strong> AD4 requires running <code>autogrid4</code> first to precompute 3D energy lookup maps for each atom type around the receptor.</li>
-                <li><strong>Semi-Empirical Free Energy:</strong> Includes explicit Coulomb electrostatics + desolvation grids alongside vdW and H-bonds.</li>
-                <li>Vina skips manual grid preparation by evaluating/interpolating interactions internally.</li>
+                <li>Evolves a population of poses via crossover and mutation, writing local-search improvements back into the genome (<em>Lamarckian</em>).</li>
+                <li>Precomputes 3D energy grids (<code>autogrid4</code>) for each atom type, electrostatics &amp; desolvation before searching; Vina evaluates on the fly.</li>
               </ul>
             </div>
           </div>
         </section>
 
-        <!-- Slide 10: Boltz-2 -->
+        <!-- Slide 11: Boltz-2 -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">Block 1.2 · Boltz-2 (Diffusion Co-Folding + Affinity)</h2>
-            <span class="badge badge-main">Main Content · ~8 min</span>
+            <h2 style="margin:0; font-size:1.38em;">Block 1.2 · Boltz-2 (Diffusion Co-Folding + Affinity Head)</h2>
+            <span class="badge badge-main">Main Content · Generative Motion</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>Generative Denoising ≠ Traditional Docking</h3>
-              <ul>
-                <li><strong>Joint Prediction:</strong> Takes protein sequence + ligand SMILES together and builds the whole complex as one structure.</li>
-                <li><strong>No Fixed Receptor / No Grid Box:</strong> Flexible pocket loops can open or close around the ligand automatically (handles induced fit!).</li>
-                <li><strong>Diffusion:</strong> Starts from random Gaussian 3D coordinates and iteratively denoises them via an AlphaFold3-style network.</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Animated Co-Folding Denoising (Random Cloud → Joint Complex)</div>
+              <canvas id="m1-boltz-anim" class="slide-canvas" width="650" height="270"></canvas>
             </div>
             <div class="card-main slide-box">
-              <h3>Dedicated Affinity Head &amp; Trust Limits</h3>
+              <h3>No Grid Box, No Fixed Receptor</h3>
               <ul>
-                <li>Outputs structural confidence (<code>pLDDT</code> / <code>ipTM</code>) AND a separate neural <strong>affinity head</strong> trained on experimental binding data.</li>
-                <li><strong>Trap 1:</strong> Cannot browse 9 ranked poses in a fixed cavity like Vina—each diffusion seed draws one sample.</li>
-                <li><strong>Trap 2:</strong> Structural confidence &ne; binding affinity! A weak binder can sit cleanly with high confidence, and unanchored ligands can hallucinate geometry.</li>
+                <li><strong>Joint Generation:</strong> Denoises protein + ligand together from random coordinates—pocket loops rearrange automatically!</li>
+                <li><strong>Dedicated Affinity Head:</strong> Trained neural head predicts binding affinity separately from structure confidence.</li>
+                <li><strong>Caution:</strong> Cannot inspect 9 rigid poses like Vina, and structural confidence &ne; binding &Delta;G.</li>
               </ul>
             </div>
           </div>
         </section>
 
-        <!-- Slide 11: Dedicated Nanoparticle Docking Slide -->
+        <!-- Slide 12: Dedicated Nanoparticle Slide -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">Closing Small-Molecule Docking · Why Nanoparticles Break Vina</h2>
-            <span class="badge badge-main">Main Content · Critical Caveat</span>
+            <h2 style="margin:0; font-size:1.38em;">Closing Ligand Docking · Why Nanoparticles Break Vina</h2>
+            <span class="badge badge-main">Main Content · Dedicated Pitfall</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>Why Vina's Score Inflates on Nanoparticles</h3>
-              <ul>
-                <li><strong>Organic Training Bias:</strong> Vina's weights were fitted on small organic drug molecules (~150–600 Da), not gold/metal-oxide/silica facets or carbon dots.</li>
-                <li><strong>Contact-Count Scaling:</strong> A large nanoparticle touches dozens of surface residues at once—steric + hydrophobic sums pile up artificially.</li>
-                <li><strong>Zero Entropy Penalty:</strong> Rigid nanoparticles have <i>N</i><sub>rot</sub> &approx; 0, avoiding the rotatable-bond penalty entirely.</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Surface Contact Inflation &amp; Missing Corona / Zeta Physics</div>
+              <canvas id="m1-nano-fig" class="slide-canvas" width="650" height="270"></canvas>
             </div>
             <div class="card-main slide-box">
-              <h3>Missing Physics &amp; Practical Rule</h3>
+              <h3>Why Raw Scores Mislead on Nanoparticles</h3>
               <ul>
-                <li><strong>No Solvation / Corona Physics:</strong> Real nanoparticle binding is governed by surface charge (zeta potential), hydration shells, and ion/protein coronas.</li>
-                <li><strong>No Explicit Electrostatics:</strong> Vina lacks a direct Coulomb charge-screening term.</li>
-                <li><strong>What to do in practice:</strong> Use Vina on nanoparticles only to hypothesize <em>geometric surface contact patches</em>—never report its <code>kcal/mol</code> as true &Delta;G.</li>
+                <li><strong>Organic Fit Bias:</strong> Vina was parameterized on ~150–600 Da organic drugs, not metal/oxide facets.</li>
+                <li><strong>Zero Torsion Penalty:</strong> Rigid nanoparticles (<i>N</i><sub>rot</sub> &approx; 0) touch dozens of residues simultaneously and inflate scores artificially.</li>
+                <li><strong>Rule:</strong> Use Vina only to hypothesize <em>geometric contact patches</em>, never quantitative &Delta;G.</li>
               </ul>
             </div>
           </div>
         </section>
 
-        <!-- Slide 12: Embedded Interactive Lab 2 -->
-        <section>
-          <div class="slide-header">
-            <h2 style="margin:0; font-size:1.35em;">Interactive 3D Lab 2 · Docking Box, Search Trap &amp; Diffusion</h2>
-            <span class="badge badge-main">Live Challenge · 3PTB + BEN</span>
-          </div>
-          <iframe class="embed-lab" src="../index.html?embed=lab2" title="Interactive Lab 2"></iframe>
-        </section>
+        <!-- Slide 13: Full-Viewport Lab 2 -->
+        <section class="lab-slide" data-background-iframe="../index.html?embed=lab2" data-background-interactive></section>
 
-        <!-- Slide 13: Block 1.3 - HADDOCK -->
+        <!-- Slide 14: HADDOCK -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">Block 1.3 · HADDOCK (Data-Driven Docking)</h2>
-            <span class="badge badge-main">Main Content · ~8 min</span>
+            <h2 style="margin:0; font-size:1.38em;">Block 1.3 · HADDOCK (Restraint-Driven Docking)</h2>
+            <span class="badge badge-main">Main Content · 3-Stage Refinement</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3>Ambiguous Interaction Restraints (AIRs)</h3>
-              <ul>
-                <li>Built for cases where you already have interface clues (NMR, mutagenesis, conservation, prediction).</li>
-                <li>You list <strong>Active</strong> residues (experimentally implicated) + <strong>Passive</strong> surface neighbors.</li>
-                <li><em>Why "Ambiguous":</em> Penalizes any pose where active residue X fails to contact <em>any</em> partner active/passive residue.</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">AIR Restraint Funnel (it0 → it1 → Explicit Water Refinement)</div>
+              <canvas id="m1-haddock-fig" class="slide-canvas" width="650" height="260"></canvas>
             </div>
             <div class="card-main slide-box">
-              <h3>3-Stage Refinement &amp; Scoring</h3>
+              <h3>Built When You Have Interface Clues</h3>
               <ul>
-                <li><strong><code>it0</code>:</strong> Rigid-body minimization from thousands of random orientations.</li>
-                <li><strong><code>it1</code>:</strong> Semi-flexible simulated annealing (interface side chains move first, then backbone).</li>
-                <li><strong>Water refinement:</strong> Short explicit-solvent simulation to clean interface electrostatics.</li>
-                <li><strong>Ranking:</strong> Weighted energy + restraint penalty, clustered by interface RMSD / common contacts.</li>
+                <li><strong><code>AIRs</code> (Ambiguous Restraints):</strong> Active residues (NMR/mutagenesis) must contact partner active/passive surface residues.</li>
+                <li><strong>Progressive Refinement:</strong> <code>it0</code> rigid minimization &rarr; <code>it1</code> semi-flexible annealing &rarr; explicit water cleanup.</li>
+                <li><strong>Trap:</strong> False mutagenesis sites pull partners to the wrong face (<em>garbage-in, garbage-out</em>).</li>
               </ul>
             </div>
           </div>
-          <div class="takeaway-bar">
-            <strong>Trust Rule:</strong> HADDOCK is "garbage-in, garbage-out"—false experimental restraints force partners onto the wrong patch!
-          </div>
         </section>
 
-        <!-- Slide 14: ClusPro -->
+        <!-- Slide 15: ClusPro -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.45em;">Block 1.3 · ClusPro (Exhaustive FFT + Cluster Consensus)</h2>
-            <span class="badge badge-main">Main Content · ~9 min</span>
+            <h2 style="margin:0; font-size:1.38em;">Block 1.3 · ClusPro (Blind FFT + Cluster Size Consensus)</h2>
+            <span class="badge badge-main">Main Content · Real 1BRS Scatter</span>
           </div>
-          <div class="slide-columns">
-            <div class="card-main slide-box">
-              <h3><code>PIPER</code> Search &amp; <code>DARS</code> Scoring</h3>
-              <ul>
-                <li><strong>Blind Search:</strong> Assumes zero prior interface knowledge.</li>
-                <li><strong><code>PIPER</code> + <code>FFT</code>:</strong> Rotates one protein through ~70,000 angles and uses Fast Fourier Transforms to evaluate <em>every translation at once</em>.</li>
-                <li><strong><code>DARS</code> Potential:</strong> Statistical pairwise energy comparing observed atom-pair contacts in real complexes vs. random chance.</li>
-              </ul>
+          <div class="slide-visual-grid">
+            <div class="visual-card">
+              <div class="visual-title">Real 1BRS Barnase–Barstar: Broad Cluster (24) vs. Lone Spike (1)</div>
+              <canvas id="m1-cluspro-fig" class="slide-canvas" width="650" height="260"></canvas>
             </div>
             <div class="card-main slide-box">
-              <h3>Why ClusPro Ranks by Cluster Size</h3>
+              <h3>Why Largest Cluster Beats Lowest Energy</h3>
               <ul>
-                <li>Takes the <strong>1,000 lowest-energy poses</strong> and clusters greedily within a <strong>9 Å radius</strong>.</li>
-                <li><strong>Top pick = Largest Cluster</strong>, NOT the single lowest-energy model!</li>
-                <li><strong>Why:</strong> A true biological binding mode forms a broad funnel found repeatedly; a deep isolated spike is usually a scoring artifact.</li>
+                <li><strong><code>PIPER + FFT</code>:</strong> Rotates partner through ~70,000 orientations and scores all translations simultaneously via FFT.</li>
+                <li><strong><code>DARS</code> + <code>9 Å</code> Clustering:</strong> Clusters top 1,000 poses; ranks by <strong>cluster population</strong>.</li>
+                <li>True binding funnels attract many trajectories; an isolated deep spike is usually an artifact!</li>
               </ul>
             </div>
           </div>
-          <div class="takeaway-bar">
-            <strong>Failure Mode:</strong> Rigid-body FFT sweep struggles if binding causes large backbone rearrangements (use Boltz-2 / AF-Multimer or flexible refinement).
-          </div>
         </section>
 
-        <!-- Slide 15: Embedded Interactive Lab 3 -->
-        <section>
-          <div class="slide-header">
-            <h2 style="margin:0; font-size:1.35em;">Interactive 3D Lab 3 · FFT Spin &amp; Cluster Consensus</h2>
-            <span class="badge badge-main">Live Challenge · 1BRS Barnase–Barstar</span>
-          </div>
-          <iframe class="embed-lab" src="../index.html?embed=lab3" title="Interactive Lab 3"></iframe>
-        </section>
+        <!-- Slide 16: Full-Viewport Lab 3 -->
+        <section class="lab-slide" data-background-iframe="../index.html?embed=lab3" data-background-interactive></section>
 
-        <!-- Slide 16: Module 1 Master Decision Cheat-Sheet -->
+        <!-- Slide 17: Summary Matrix -->
         <section>
           <div class="slide-header">
-            <h2 style="margin:0; font-size:1.4em;">Module 1 Wrap-Up · Which Tool Should You Trust?</h2>
+            <h2 style="margin:0; font-size:1.38em;">Module 1 Wrap-Up · Which Tool Should You Trust?</h2>
             <span class="badge badge-main">Main Content · Decision Matrix</span>
           </div>
-          <div class="card-main slide-box" style="font-size:0.68em;">
+          <div class="card-main slide-box" style="font-size:0.65em;">
             <table style="width:100%; border-collapse:collapse;">
               <thead>
-                <tr style="border-bottom:1px solid var(--border-subtle); color:#5eead4;">
-                  <th style="text-align:left; padding:0.4rem;">Research Scenario</th>
+                <tr style="border-bottom:2px solid var(--main-teal); color:var(--bioex-navy);">
+                  <th style="text-align:left; padding:0.4rem;">Research Question</th>
                   <th style="text-align:left; padding:0.4rem;">Best Starting Tool</th>
-                  <th style="text-align:left; padding:0.4rem;">What to Check Before Trusting</th>
+                  <th style="text-align:left; padding:0.4rem;">Critical Sanity Check</th>
                 </tr>
               </thead>
               <tbody>
                 <tr style="border-bottom:1px solid var(--border-subtle);">
-                  <td style="padding:0.4rem;">Close PDB homolog (&gt;40–50%), specific apo/holo state needed</td>
+                  <td style="padding:0.4rem;">Close PDB homolog (&gt;40–50%), specific apo/holo state</td>
                   <td style="padding:0.4rem;"><strong>SWISS-MODEL</strong></td>
-                  <td style="padding:0.4rem;">Alignment gaps, template state, <code>QMEANDisCo</code></td>
+                  <td style="padding:0.4rem;">Check alignment register, template state, <code>QMEANDisCo</code></td>
                 </tr>
                 <tr style="border-bottom:1px solid var(--border-subtle);">
-                  <td style="padding:0.4rem;">No close template, or multi-domain sequence</td>
+                  <td style="padding:0.4rem;">Novel fold or multi-domain sequence</td>
                   <td style="padding:0.4rem;"><strong>AlphaFold2</strong></td>
-                  <td style="padding:0.4rem;">Both <code>pLDDT</code> (local) AND off-diagonal <code>PAE</code> (domains)</td>
+                  <td style="padding:0.4rem;">Inspect both <code>pLDDT</code> AND off-diagonal <code>PAE</code></td>
                 </tr>
                 <tr style="border-bottom:1px solid var(--border-subtle);">
-                  <td style="padding:0.4rem;">Small organic drug in a known rigid pocket</td>
+                  <td style="padding:0.4rem;">Organic drug in a known rigid pocket</td>
                   <td style="padding:0.4rem;"><strong>AutoDock Vina</strong></td>
-                  <td style="padding:0.4rem;">Grid box covers pocket, adequate <code>exhaustiveness</code>, pose clustering</td>
+                  <td style="padding:0.4rem;">Box covers pocket, sufficient <code>exhaustiveness</code> (not nanoparticles!)</td>
                 </tr>
                 <tr style="border-bottom:1px solid var(--border-subtle);">
-                  <td style="padding:0.4rem;">Induced-fit ligand binding / unknown pocket</td>
+                  <td style="padding:0.4rem;">Induced-fit ligand binding / flexible pocket</td>
                   <td style="padding:0.4rem;"><strong>Boltz-2</strong></td>
-                  <td style="padding:0.4rem;">Ligand stereochemistry &amp; <code>ipTM</code> (confidence &ne; kcal/mol)</td>
+                  <td style="padding:0.4rem;">Check ligand geometry &amp; <code>ipTM</code> (confidence &ne; kcal/mol)</td>
                 </tr>
                 <tr style="border-bottom:1px solid var(--border-subtle);">
                   <td style="padding:0.4rem;">Protein–protein complex with NMR / mutagenesis clues</td>
                   <td style="padding:0.4rem;"><strong>HADDOCK</strong></td>
-                  <td style="padding:0.4rem;">Verify active AIR residues aren't buried/allosteric</td>
+                  <td style="padding:0.4rem;">Ensure active <code>AIR</code> residues are surface-exposed, not allosteric</td>
                 </tr>
                 <tr>
                   <td style="padding:0.4rem;">Blind protein–protein docking (rigid partners)</td>
                   <td style="padding:0.4rem;"><strong>ClusPro</strong></td>
-                  <td style="padding:0.4rem;">Largest <code>9 Å</code> cluster size, not lone energy outliers</td>
+                  <td style="padding:0.4rem;">Prefer largest <code>9 Å</code> cluster, never isolated energy spikes</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="takeaway-bar">
-            <strong>Next Session (Algorithms II):</strong> Once you have a docked complex, what actually happens inside the GROMACS simulation box?
+            <strong>Next Session (Algorithms II):</strong> Follow the docked complex inside the GROMACS simulation engine!
           </div>
         </section>
       </div>
@@ -475,6 +401,11 @@
       import Reveal from '../vendor/reveal/reveal.mjs';
       import RevealNotes from '../vendor/reveal/plugin/notes.mjs';
       import RevealZoom from '../vendor/reveal/plugin/zoom.mjs';
+      import { initThemeToggle, getTheme } from '../src/theme.js';
+      import { startSlideGraphics } from '../src/slides_graphics.js';
+
+      initThemeToggle();
+      startSlideGraphics('m1');
 
       Reveal.initialize({
         hash: true,
@@ -483,6 +414,22 @@
         height: 720,
         margin: 0.05,
         plugins: [RevealNotes, RevealZoom],
+      });
+
+      Reveal.on('slidechanged', () => {
+        const theme = getTheme();
+        document.querySelectorAll('.slide-background-content iframe').forEach((f) => {
+          try {
+            f.contentWindow?.postMessage({ type: 'bioex-theme', theme }, '*');
+          } catch {}
+        });
+      });
+
+      window.addEventListener('message', (ev) => {
+        if (ev.data && ev.data.type === 'bioex-slide-nav') {
+          if (ev.data.dir === 'next') Reveal.next();
+          else if (ev.data.dir === 'prev') Reveal.prev();
+        }
       });
     </script>
   </body>
